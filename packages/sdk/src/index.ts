@@ -4,10 +4,9 @@ export { texToUnicode } from './math.js'
 export { hues } from './hues.js'
 export { when } from './when.js'
 export { decodeText } from './text.js'
-export { brandIcon, ownIds } from './brands.js'
+export { ownIds } from './svg.js'
 export { glyph } from './glyphs.js'
 export { tips } from './tips.js'
-export { terminalTheme } from './terminal.js'
 export type { Tip } from './tips.js'
 export type { GlyphName } from './glyphs.js'
 export type { Hue } from './hues.js'
@@ -37,6 +36,11 @@ export interface PanelDescriptor {
      * the dock: somewhere to decide something and leave.
      */
     modal?: boolean
+    /*
+     * False keeps the panel out of the launcher and the palette's tiles: it is reached from
+     * another panel of the same plugin, as the player is from Media.
+     */
+    launcher?: boolean
 }
 
 export type PanelDispose = () => void
@@ -46,12 +50,11 @@ export interface PanelHandle {
     close(): void
     /*
      * What this panel's tab says while it says something more specific than the descriptor's
-     * title, such as the program a terminal is running, and the mark it wears beside it: an inline
-     * SVG in currentColor, or none to keep the descriptor's icon. `null` puts both back. The shell
-     * restores the descriptor's title when it loads a saved layout, and never saves an icon, so a
-     * name that stopped being true does not outlive the session.
+     * title, such as the page a browser tab shows. `null` puts the title back. The shell restores
+     * the descriptor's title when it loads a saved layout, so a name that stopped being true does
+     * not outlive the session.
      */
-    setTitle(title: string | null, icon?: string | null): void
+    setTitle(title: string | null): void
     /*
      * The panel's own actions, shown in the dock's tab row while this panel is the one its group
      * shows: a view switch, a run key, a picker. A panel fills it once; the shell moves it in and

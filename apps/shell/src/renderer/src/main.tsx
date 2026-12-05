@@ -41,7 +41,7 @@ window.addEventListener('blur', () => release(document.activeElement, false))
 
 /*
  * The browser closes a tip when the pointer leaves its key, and only then. A key redrawn or taken
- * away under the pointer, by a fold, a board refreshing or a menu opening, never sees the pointer
+ * away under the pointer, by a fold, a list refreshing or a menu opening, never sees the pointer
  * leave, and its tip stayed open over whatever came next. So every pointer move checks each open
  * tip against its key: a key that is gone, or is neither under the pointer nor holding the
  * keyboard's focus, takes its tip away.

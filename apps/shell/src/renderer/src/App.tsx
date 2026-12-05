@@ -6,7 +6,7 @@ import { Notices } from './components/Notices'
 import { Palette } from './components/Palette'
 import { TopBar } from './components/TopBar'
 import { ModalPanel } from './panels/ModalPanel'
-import { basePanelId, getRegisteredPanels, onRegistryChange, panelRenderer } from './panels/registry'
+import { basePanelId, getLauncherPanels, getRegisteredPanels, onRegistryChange, panelRenderer } from './panels/registry'
 import { installOpeners } from './panels/openers'
 import { loadPlugins } from './plugins/host'
 import { installShortcuts } from './shortcuts'
@@ -155,7 +155,7 @@ export function App(): React.JSX.Element {
             )}
             {palette && (
                 <Palette
-                    panels={getRegisteredPanels().map((panel) => panel.descriptor)}
+                    panels={getLauncherPanels()}
                     openIds={modal ? new Set([...openPanelIds, modal]) : openPanelIds}
                     onOpen={handleOpen}
                     onClose={() => setPalette(false)}

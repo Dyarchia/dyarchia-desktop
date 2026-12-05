@@ -6,11 +6,10 @@ import type { Requirement, Status } from './needs.js'
 /*
  * The panel that decides what this installation is.
  *
- * It used to list every plugin as a tick, which asked the wrong question. Four of them are the
- * application — Setup, a terminal, a reader, a player — and nobody is better off without a
- * terminal, so they are stated rather than offered. The two that are left are the ones that reach
- * outside for something: an agent CLI that spends money, and an interpreter with a browser behind
- * it. Those are a decision, and this panel exists to make that decision legible.
+ * It used to list every plugin as a tick, which asked the wrong question. Three of them are the
+ * application — Setup, a reader, the themes — so they are stated rather than offered. The ones
+ * that are left reach outside for something: downloaded binaries, a browser engine, and an
+ * interpreter with a browser behind it. Those are a decision, and this panel exists to make that decision legible.
  *
  * Legible means one table: a row per plugin, and the same columns in every row, so the switch, the
  * mark, the name, what it is, what it needs and whether it waits for a restart each stand in one
@@ -109,18 +108,6 @@ function el(tag: string, className?: string, text?: string): HTMLElement {
     if (className) node.className = className
     if (text !== undefined) node.textContent = text
     return node
-}
-
-/*
- * A page in the user's own browser: the window refuses to open anything itself and hands a web
- * address that asks for a new window to the system.
- */
-function guide(url: string): HTMLAnchorElement {
-    const link = el('a', 'dya-link', 'How to install') as HTMLAnchorElement
-    link.href = url
-    link.target = '_blank'
-    link.rel = 'noreferrer'
-    return link
 }
 
 function cell(className?: string, ...children: (Node | string)[]): HTMLTableCellElement {
@@ -232,8 +219,7 @@ export function activate(ctx: PluginContext): void {
                 row.why.replaceChildren(
                     ...by.flatMap((status, index) => [
                         ...(index > 0 ? [' - '] : []),
-                        status.detail,
-                        ...(status.url ? [' ', guide(status.url)] : [])
+                        status.detail
                     ])
                 )
                 row.why.hidden = by.length === 0

@@ -17,9 +17,8 @@ startup; the workspace copy wins over `~/.dyarchia/plugins/<id>/`.
     description   one line shown in the Setup panel
     toolbar       its tile's place in the launcher, from 1; omitted, it goes last
     data          one folder name under the data home, shown by Setup before install
-    requires      command, binary or python requirements Setup checks or installs
+    requires      binary or python requirements Setup checks or installs
     files         anything else needed at runtime, copied by stage-plugins.mjs
-    nativeDeps    packages copied with their prebuilt binaries into node_modules/
 
 ## Renderer
 
@@ -52,7 +51,8 @@ export function activate(ctx: PluginContext): void {
   is `glyph()` plus a tip from `tips(holder)`, never a local SVG, a spelled verb or a `title`; `tips()`
   shows it only where the glyph does not say the action itself.
 - `duplicable` allows `<id>#<n>` instances, `keepAlive` keeps a covered panel mounted, `width` and
-  `maxWidth` size its column and content, `modal` opens it over the window instead of the dock.
+  `maxWidth` size its column and content, `modal` opens it over the window instead of the dock,
+  `launcher: false` keeps it off the launcher for a panel another panel of the plugin opens.
 - Actions go in `handle.toolbar`. `registerOpener` goes in `activate`; the first opener per
   extension wins. A finder never names the reader: it asks `ctx.shell.canOpen`, else `reveal`.
 - `ctx.registerCommand({ id, title, icon?, run })` joins the Ctrl+K palette and returns its removal.
@@ -77,8 +77,7 @@ stdout is the protocol, so `print` goes to stderr. The process gets `DYARCHIA_US
 
 `node ../../scripts/build-plugin.mjs renderer|main` holds the esbuild call. `--css-text` bundles
 library CSS as text for `injectStyles`; `--splitting` emits chunks for a dynamic `import()`.
-Native dependencies stay `--external` and must be listed in `nativeDeps`, or the packaged app
-cannot load the main module. `main.py` is copied as is.
+`main.py` is copied as is.
 
 ## Storage
 

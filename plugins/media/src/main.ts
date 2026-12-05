@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join } from 'node:path'
 import type { PluginMainContext } from '@dyarchia/sdk'
 import type { Job, Probe, Ready, Sources, Spec, Track } from './types.js'
+import { activatePlayer } from './player/main.js'
 
 const MEDIA = [
     'mp4', 'mkv', 'mov', 'webm', 'avi', 'wmv', 'flv', 'm4v', 'mpg', 'mpeg', 'ts', 'm2ts', 'mts', '3gp',
@@ -116,6 +117,7 @@ function stamp(): string {
 }
 
 export function activate(ctx: PluginMainContext): void {
+    activatePlayer(ctx)
     const jobs = new Map<number, Running>()
     let nextId = 1
     let encoders: Promise<string[]> | null = null

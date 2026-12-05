@@ -5,7 +5,10 @@
     "toolbar": 8,
     "renderer": "dist/renderer.js",
     "main": "dist/main.js",
-    "description": "Download, convert, cut, record and stream media",
+    "schemes": [
+        "dyarchia-media"
+    ],
+    "description": "Play, download, convert, cut, record and stream media",
     "data": "media",
     "requires": [
         {

@@ -7,7 +7,7 @@ import { basename, dirname, extname, join } from 'node:path'
 import { Readable } from 'node:stream'
 import { decodeText } from '@dyarchia/sdk'
 import type { PluginMainContext } from '@dyarchia/sdk'
-import { CONVERTIBLE, IMAGE_EXTENSIONS, MIME_TYPES, PLAYABLE_AUDIO, PLAYABLE_VIDEO, VIDEO_EXTENSIONS } from './media.js'
+import { CONVERTIBLE, IMAGE_EXTENSIONS, MIME_TYPES, PLAYABLE_AUDIO, PLAYABLE_VIDEO, VIDEO_EXTENSIONS } from './formats.js'
 
 const MEDIA_SCHEME = 'dyarchia-media'
 
@@ -142,7 +142,7 @@ function textTracks(ffprobe: string, path: string): Promise<{ index: number; lan
  * the common case, a known codec in a foreign box, takes seconds. The cache is emptied at start,
  * when a player opens something else and when it closes: the player keeps no history.
  */
-export function activate(ctx: PluginMainContext): void {
+export function activatePlayer(ctx: PluginMainContext): void {
     protocol.handle(MEDIA_SCHEME, serveMedia)
 
     const cache = join(app.getPath('userData'), 'cache', 'player')
@@ -165,14 +165,14 @@ export function activate(ctx: PluginMainContext): void {
         await rm(job.output, { force: true })
     }
 
-    ctx.handle('ffmpeg', async () => (await tools()) !== null)
+    ctx.handle('player-ffmpeg', async () => (await tools()) !== null)
 
     /*
      * The subtitles a video carries as text, inside it or beside it as a .srt or .vtt under its
      * own name, handed to the panel as WebVTT text: a picture subtitle cannot become a track,
      * and nothing is written to disk to read them.
      */
-    ctx.handle('subtitles', async (path) => {
+    ctx.handle('player-subtitles', async (path) => {
         const filePath = String(path)
         const found: { lang: string; label: string; text: string }[] = []
         const folder = dirname(filePath)
@@ -201,9 +201,9 @@ export function activate(ctx: PluginMainContext): void {
         return found
     })
 
-    ctx.handle('release', (instance) => release(String(instance)))
+    ctx.handle('player-release', (instance) => release(String(instance)))
 
-    ctx.handle('prepare', async (path, instance) => {
+    ctx.handle('player-prepare', async (path, instance) => {
         const filePath = String(path)
         const id = String(instance)
         await release(id)
@@ -233,7 +233,7 @@ export function activate(ctx: PluginMainContext): void {
             const match = /out_time_us=(\d+)/.exec(chunk.toString())
             if (!match || !streams.duration || Date.now() - sent < 250) return
             sent = Date.now()
-            ctx.broadcast('progress', id, Math.min(99, Math.floor((Number(match[1]) / 1e6 / streams.duration) * 100)))
+            ctx.broadcast('player-progress', id, Math.min(99, Math.floor((Number(match[1]) / 1e6 / streams.duration) * 100)))
         })
         const code = await new Promise<number | null>((resolve) => {
             child.on('error', () => resolve(-1))
@@ -255,7 +255,7 @@ export function activate(ctx: PluginMainContext): void {
         }
     })
 
-    ctx.handle('pick', async () => {
+    ctx.handle('player-pick', async () => {
         const convertible = (await tools()) ? CONVERTIBLE : []
         const options = {
             title: 'Open media',
@@ -272,7 +272,7 @@ export function activate(ctx: PluginMainContext): void {
         return result.canceled ? null : (result.filePaths[0] ?? null)
     })
 
-    ctx.handle('media', async (path) => {
+    ctx.handle('player-media', async (path) => {
         const filePath = String(path)
         if (!(await isFile(filePath))) throw new Error('not a file')
         const extension = extname(filePath).toLowerCase()

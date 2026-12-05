@@ -1,6 +1,7 @@
 import { glyph, injectStyles, tips } from '@dyarchia/sdk'
 import type { GlyphName, PluginContext } from '@dyarchia/sdk'
 import type { Job, Probe, Ready, Sources, Spec, Tool } from './types.js'
+import { activatePlayer } from './player/renderer.js'
 
 /*
  * The panel's mark, one of a set in black and white and nothing else, each a thing of Sparta:
@@ -109,6 +110,7 @@ function bytes(size: number): string {
 }
 
 export function activate(ctx: PluginContext): void {
+    activatePlayer(ctx)
     const ready = ctx.invoke('ready') as Promise<Ready>
 
     const open = (tool: Tool): void => {
@@ -559,40 +561,46 @@ export function activate(ctx: PluginContext): void {
             inspect: buildInspect
         }
 
+        /*
+         * Without FFmpeg only the player is left, and it still plays what Chromium plays by itself.
+         */
+        function missing(): HTMLElement {
+            const empty = el('div', 'dya-empty')
+            empty.append(el('span', 'dya-text', 'FFmpeg missing'))
+            const actions = el('div', 'dya-empty__actions')
+            const setup = el('button', 'dya-button dya-button--primary', 'Setup')
+            setup.type = 'button'
+            setup.addEventListener('click', () => void ctx.shell.show('settings'))
+            actions.append(setup)
+            empty.append(actions)
+            return empty
+        }
+
         function show(tool: Tool | null): void {
             if (disposed) return
             liveKey = null
             watching = null
-            if (!state.ffmpeg) {
-                back.hidden = true
-                handle.setTitle(null)
-                const empty = el('div', 'dya-empty')
-                empty.append(el('span', 'dya-text', 'FFmpeg missing'))
-                const actions = el('div', 'dya-empty__actions')
-                const setup = el('button', 'dya-button dya-button--primary', 'Setup')
-                setup.type = 'button'
-                setup.addEventListener('click', () => void ctx.shell.show('settings'))
-                actions.append(setup)
-                empty.append(actions)
-                body.replaceChildren(empty)
-                return
-            }
-            const info = TOOLS.find((entry) => entry.id === tool)
+            const info = state.ffmpeg ? TOOLS.find((entry) => entry.id === tool) : undefined
             back.hidden = !info
             handle.setTitle(info ? info.name : null)
             if (!info) {
                 const grid = el('div', 'dya-grid')
-                for (const entry of TOOLS) {
+                const tile = (icon: GlyphName, name: string, act: () => void): void => {
+                    const button = el('button', 'dya-tile')
+                    button.type = 'button'
+                    button.innerHTML = `<span class="dya-tile__icon">${glyph(icon)}</span>`
+                    button.append(el('span', 'dya-tile__name', name))
+                    button.addEventListener('click', act)
+                    grid.append(button)
+                }
+                for (const entry of state.ffmpeg ? TOOLS : []) {
                     if (entry.capture && !state.capture) continue
                     if (entry.id === 'download' && !state.ytdlp) continue
-                    const tile = el('button', 'dya-tile')
-                    tile.type = 'button'
-                    tile.innerHTML = `<span class="dya-tile__icon">${glyph(entry.icon)}</span>`
-                    tile.append(el('span', 'dya-tile__name', entry.name))
-                    tile.addEventListener('click', () => show(entry.id))
-                    grid.append(tile)
+                    tile(entry.icon, entry.name, () => show(entry.id))
                 }
+                tile('play', 'Player', () => void ctx.shell.show('player'))
                 body.replaceChildren(grid)
+                if (!state.ffmpeg) body.append(missing())
                 return
             }
             body.replaceChildren(BUILDERS[info.id](info))

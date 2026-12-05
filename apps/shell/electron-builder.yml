@@ -14,15 +14,9 @@ extraResources:
       filter:
           - dyarchia_sdk/**
     # Every plugin the shell knows about, staged by scripts/stage-plugins.mjs from each manifest.
-    # The core four load on every launch; the rest are what the setup panel turns on.
+    # The core three load on every launch; the rest are what the setup panel turns on.
     - from: build/plugins
       to: plugins
-    # The native dependencies the staging script hoists beside the plugins, so that two plugins
-    # wanting node-pty carry one copy of it. electron-builder drops a directory called
-    # node_modules when it sits at the root of what is being copied, with no option to keep it,
-    # so it is copied again by naming it directly — where it is not at the root of anything.
-    - from: build/plugins/node_modules
-      to: plugins/node_modules
 asar: true
 # Beside the executable, where Electron and Chromium already put theirs. The Open Font License
 # asks that every copy of the fonts carry the licence and both copyright notices, and the fonts
@@ -34,8 +28,6 @@ extraFiles:
       to: NOTICE.md
     - from: ../../packages/kanon/fonts/OFL.txt
       to: licenses/OFL.txt
-    - from: ../../packages/sdk/licenses/lobe-icons.txt
-      to: licenses/lobe-icons.txt
     - from: ../../packages/sdk/licenses/highlight-js.txt
       to: licenses/highlight-js.txt
 # Chromium ships 55 locale files, 48 MB, and they are its own strings — the menu it draws on a

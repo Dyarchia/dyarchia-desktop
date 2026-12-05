@@ -143,6 +143,7 @@ class RunSpec(BaseModel):
     min_success_rate: float | None = Field(default=None, ge=0.0, le=1.0)
     min_coverage: float | None = Field(default=None, ge=0.0, le=1.0)
     trim_boilerplate: bool = True
+    assets: bool = False
 
     @model_validator(mode='after')
     def _require_a_source(self) -> RunSpec:

@@ -1,6 +1,6 @@
 {
     "name": "dyarchia-desktop",
-    "version": "0.8.2-alpha",
+    "version": "0.8.3-alpha",
     "private": true,
     "license": "Apache-2.0",
     "packageManager": "pnpm@10.23.0",

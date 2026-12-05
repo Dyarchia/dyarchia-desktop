@@ -6,7 +6,9 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
+import httpx
 from crawlee import Request, RequestOptions, RequestTransformAction
 from crawlee.request_loaders import RequestManager, SitemapRequestLoader
 from crawlee.statistics import FinalStatistics
@@ -14,14 +16,14 @@ from crawlee.statistics import FinalStatistics
 from dyarchia_crawlee.config import Settings, get_settings
 from dyarchia_crawlee.crawlers.context import safe_page
 from dyarchia_crawlee.crawlers.factory import AnyCrawler, build_crawler
-from dyarchia_crawlee.crawlers.settings import build_http_client
+from dyarchia_crawlee.crawlers.settings import build_http_client, effective_user_agent
 from dyarchia_crawlee.crawlers.throttling import (
     apply_robots_crawl_delay,
     build_request_manager,
     crawl_delay_is_ours,
     silence_crawl_delay_warning,
 )
-from dyarchia_crawlee.errors import BrowserNotInstalledError
+from dyarchia_crawlee.errors import BrowserNotInstalledError, RunAbortedError
 from dyarchia_crawlee.extraction.boilerplate import trim_shared_boilerplate
 from dyarchia_crawlee.extraction.dom import SoupAdapter, adapt
 from dyarchia_crawlee.extraction.strategies import RawPage, build_item
@@ -273,6 +275,33 @@ def trim_run_boilerplate(items: list[ScrapedItem]) -> None:
         items[index].content = content
 
 
+async def refuse_moved_sources(spec: RunSpec, settings: Settings) -> None:
+    """Stop a run whose site has moved to another host, saying which address to write instead.
+
+    A sitemap or an llms.txt that answers with a redirect to another host lists pages on that host,
+    and Crawlee keeps only the pages on the host it was asked for, so the run finds nothing and the
+    snapshot is refused for a reason the report cannot name. docs.x.ai moving to docs.grok.com did
+    exactly that. Asking each source where it lands first turns that into one sentence a person can
+    act on. A source that cannot be reached is left to the run, which reports it the usual way.
+    """
+    fields = {'start_urls': spec.start_urls, 'sitemap_urls': spec.sitemap_urls, 'llms_txt': spec.llms_txt}
+    headers = {'User-Agent': effective_user_agent(spec, settings)}
+    async with httpx.AsyncClient(headers=headers, follow_redirects=True, timeout=20) as client:
+        for name, urls in fields.items():
+            for url in urls:
+                try:
+                    response = await client.get(url)
+                except httpx.HTTPError:
+                    continue
+                before, after = urlparse(url).hostname, response.url.host
+                if before and after and before != after:
+                    raise RunAbortedError(
+                        f'{url} now redirects to {response.url}: the site moved from {before} to '
+                        f'{after}. Edit the profile and replace {before} with {after} in {name}, '
+                        f'and in include or exclude if they name it, then run again.'
+                    )
+
+
 def _translate_browser_error(error: Exception) -> Exception:
     message = str(error).lower()
     if any(marker in message for marker in _MISSING_BROWSER_MARKERS):
@@ -336,6 +365,7 @@ async def execute(spec: RunSpec, settings: Settings | None = None) -> RunResult:
             )
         )
 
+    await refuse_moved_sources(spec, settings)
     request_manager = await build_request_source(spec, settings)
     extra = await extra_pages(spec, _fetcher(spec, settings)) if spec.llms_txt else []
     crawler = build_crawler(spec, settings, handle_page, handle_failure, request_manager)

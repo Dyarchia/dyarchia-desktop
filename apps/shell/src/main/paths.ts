@@ -42,7 +42,7 @@ export function dataHome(): string {
  * instance that `electron-vite --watch` had just restarted: the rename failed on a profile the
  * same process tree still held open, and the fallback then created the new root anyway. A guard
  * that reads "the target exists, so this already happened" would have refused to migrate that
- * machine ever again, with every board still sitting in the old directory.
+ * machine ever again, with every environment still sitting in the old directory.
  *
  * So it grafts instead. A path the target does not have is moved; a path it has is recursed into
  * when both sides are directories and left alone otherwise, because the newer session's copy is
@@ -72,13 +72,12 @@ function graft(from: string, to: string): number {
  * Synchronous and before `app.whenReady()`, because `userData` is read when the first session is
  * created and a path set afterwards is a path nothing uses. It is a move rather than a copy, so
  * there is no second copy to go stale, and what travels is real: the saved layout, the enabled
- * list, the Python environments Setup built, the MCP offers and the kanban boards, which are
- * somebody's actual work.
+ * list and the Python environments Setup built.
  *
  * **A move that fails keeps the old root for that session.** Another instance running out of the
  * old directory holds files open and Windows refuses the rename, which is not exotic — it is how
  * this was discovered. Pointing at the new root anyway starts the application on a directory with
- * no boards and no layout, which reads as data loss even though nothing was lost. Staying where
+ * no environments and no layout, which reads as data loss even though nothing was lost. Staying where
  * the data is says what happened, and the next launch tries again.
  *
  * An explicit `--user-data-dir` wins over all of it. It is Chromium's own switch, it is how a
@@ -123,7 +122,7 @@ export function adoptUserData(): void {
  * rewrites on every change: Chromium's profile, which the first instance locks, so the second logs
  * `Unable to move the cache` and runs without one; and the saved layout, which each window
  * overwrites with its own panels. So the unpackaged build keeps both under `workspace/`, and
- * everything that is the user's, boards, environments, offers, corpora, stays in the one root.
+ * everything that is the user's, environments and corpora, stays in the one root.
  * The first workspace launch starts from the shared layout rather than from an empty window.
  */
 export function workspaceHome(): string | null {

@@ -235,6 +235,9 @@ def crawl(
     snapshot: Annotated[
         bool, typer.Option('--snapshot', help='Store page content under data/ and report what changed.')
     ] = False,
+    assets: Annotated[
+        bool, typer.Option('--assets', help='With --snapshot, also keep the images and diagrams pages show.')
+    ] = False,
     commit: Annotated[
         bool, typer.Option('--commit', help='Commit the snapshot to git when it changed.')
     ] = False,
@@ -266,6 +269,7 @@ def crawl(
         'headful': ('headless', not headful),
         'block': ('block_resources', block if block is not None else DEFAULT_BLOCKED_RESOURCES),
         'snapshot': ('snapshot', snapshot),
+        'assets': ('assets', assets),
         'keep_boilerplate': ('trim_boilerplate', not keep_boilerplate),
     }
 

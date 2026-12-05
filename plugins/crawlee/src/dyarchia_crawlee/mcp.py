@@ -1,7 +1,7 @@
 """A Model Context Protocol server over stdio, exposing the corpus search as one tool.
 
 An agent that can call this tool can read the documentation a corpus repository holds without
-leaving its run: the kanban passes the server to a worker with `--mcp-config`, and a skill can
+leaving its run: an agent CLI is given the server with its `--mcp-config` flag, and a skill can
 name it. The protocol is JSON-RPC 2.0, one message per line on stdin and stdout, and the four
 methods a client sends before and while using a tool are the four handled here. Anything else
 is answered with the standard method-not-found error rather than ignored, so a client that asks

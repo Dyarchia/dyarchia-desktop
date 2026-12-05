@@ -15,10 +15,8 @@ import { PluginPanel } from '../panels/PluginPanel'
 import {
     basePanelId,
     getPanel,
-    getRegisteredPanels,
-    getTabIcon,
+    getLauncherPanels,
     getToolbar,
-    onTabIconChange,
     onToolbarChange,
     panelRenderer
 } from '../panels/registry'
@@ -80,24 +78,14 @@ function PanelTab(props: IDockviewPanelHeaderProps): React.JSX.Element {
     const place = twins.findIndex((panel) => panel.id === props.api.id)
     const shown = place > 0 ? `${title} ${place + 1}` : title
 
-    const [mark, setMark] = useState(() => getTabIcon(props.api.id))
-    useEffect(
-        () =>
-            onTabIconChange((instanceId) => {
-                if (instanceId === props.api.id) setMark(getTabIcon(instanceId))
-            }),
-        [props.api.id]
-    )
-
     const descriptor = getPanel(props.api.id)?.descriptor
-    const icon = mark ?? descriptor?.icon
-    const glyph = mark ? 'dya-glyph dya-glyph--mark' : 'dya-glyph'
+    const icon = descriptor?.icon
 
     /*
      * What a tab can do to itself sits on the tab: another like it, for a panel that can have more
      * than one, and close. Both were a window apart once, at the far end of the header, acting on
      * whichever tab happened to be open. Another is a fresh instance under the plugin's own name,
-     * never a copy of what this one is showing: a CLI tab running claude makes another plain CLI.
+     * never a copy of what this one is showing.
      * A press on either is kept from the tab so it does not start a drag or select the tab. Only
      * the open tab carries them; any tab closes with the middle button, whose press is kept from
      * starting Chromium's autoscroll.
@@ -129,7 +117,7 @@ function PanelTab(props: IDockviewPanelHeaderProps): React.JSX.Element {
                 props.api.close()
             }}
         >
-            {icon && <Svg className={glyph} svg={icon} />}
+            {icon && <Svg className="dya-glyph" svg={icon} />}
             <span className="panel-tab-title">{shown}</span>
             <span className="panel-tab-actions">
                 {!descriptor?.duplicable && <span className="panel-tab-slot" aria-hidden="true" />}
@@ -197,7 +185,7 @@ export function DockLayout({ onReady, onOpen }: DockLayoutProps): React.JSX.Elem
      * until the host has finished loading them.
      */
     const watermark = useMemo(
-        () => () => <Launcher panels={getRegisteredPanels().map((p) => p.descriptor)} onOpen={onOpen} />,
+        () => () => <Launcher panels={getLauncherPanels()} onOpen={onOpen} />,
         [onOpen]
     )
 

@@ -266,9 +266,13 @@ const STYLE = `
     flex: 1;
     min-width: 0;
 }
-.crw-library {
+.crw-library,
+.crw-guide {
     min-height: 0;
     overflow: auto;
+}
+.crw-guide {
+    width: min(760px, 100%);
 }
 .crw-hits {
     flex: 1;
@@ -469,12 +473,62 @@ function commentLines(note, width = 72) {
 }
 
 /*
+ * The guide the target sheet opens. Plain words for somebody who has never seen a profile: what a
+ * target is, the four steps to add one, what every field means, and for every message a round or a
+ * save can end with, what to do about it. The messages are quoted as the toolkit writes them, so the
+ * line on screen can be found here by its first words.
+ */
+const GUIDE = `
+<h2 data-part="start">Add a target in four steps</h2>
+<ol>
+<li><strong>Paste a URL.</strong> Open the documentation in a browser, go to any page of it and copy the address. Press New target and paste it into URL.</li>
+<li><strong>Wait for Measuring to end.</strong> The panel reads the site and writes the profile on the right: where the list of pages comes from, how many pages there are and how they are read. Nothing is downloaded yet.</li>
+<li><strong>Press Save.</strong> The target appears on its shelf.</li>
+<li><strong>Run a round.</strong> In Rounds, tick the target and press Run. The first round downloads every page; the next ones say what changed.</li>
+</ol>
+<p>A round can be stopped at any time and nothing is lost. Inspect, in the sheet, probes a site without saving anything, when you are not sure a URL will work.</p>
+
+<h2 data-part="fields">What each field means</h2>
+<ul>
+<li><strong>URL</strong><br>A page of the documentation. Any page works; the scope decides how much is kept.</li>
+<li><strong>Scope</strong><br>The address every kept page starts with. Empty means the folder of the URL: for https://example.com/docs/guide/start it keeps everything under https://example.com/docs/guide/. To keep the whole manual, write a shorter address, such as https://example.com/docs/.</li>
+<li><strong>Name</strong><br>The target's name in this panel and the folder its pages go to. Lowercase and hyphens read best, such as acme-docs.</li>
+<li><strong>Group</strong><br>The shelf, and a folder above the target's own. Targets of a kind share one, such as docs-labs.</li>
+<li><strong>Track changes</strong><br>Keeps a copy of every page and reports, after each round, which pages were added, removed or edited, with the edit itself.</li>
+<li><strong>Images and diagrams</strong><br>Also keeps every picture the pages show and every diagram drawn into them, in an assets folder beside the pages. Diagrams written as text, such as Mermaid, are kept with the text either way.</li>
+</ul>
+<p>Once saved, a target opens as its profile: a short text of <code>key: value</code> lines you can edit and save. The keys people change most:</p>
+<ul>
+<li><strong>llms_txt, sitemap_urls, start_urls</strong><br>Where the list of pages comes from. Change these when the site moves.</li>
+<li><strong>include, exclude</strong><br>Address patterns to keep or leave out, one per line under the key, such as <code>- /changelog/</code>.</li>
+<li><strong>crawler</strong><br><code>http</code> is fast and reads what the server sends. <code>playwright</code> opens each page in a browser, for sites that show nothing until their JavaScript runs.</li>
+<li><strong>max_requests_per_minute</strong><br>How hard the site is asked. Lower it when the site answers with errors.</li>
+<li><strong>snapshot, assets</strong><br>Track changes and Images and diagrams, as <code>true</code> or <code>false</code>.</li>
+<li><strong>min_success_rate, min_coverage</strong><br>The safety nets described below, from 0 to 1.</li>
+</ul>
+
+<h2 data-part="trouble">When something goes wrong</h2>
+<ul>
+<li><strong>"... now redirects to ...: the site moved"</strong><br>The documentation has a new address. Open the target, replace the old host with the new one wherever the profile names it, Save and run again. The message names both hosts.</li>
+<li><strong>"success rate ... is below the ... threshold"</strong><br>Too many pages failed, so the round kept the previous copy rather than half of one. Run it again later; if it keeps failing, lower <code>max_requests_per_minute</code>, or run Inspect to see what the site answers.</li>
+<li><strong>"this run stored ... pages against ... in the previous snapshot"</strong><br>The round saw far fewer pages than last time, which usually means the list of pages broke, not that the manual shrank. Check that the site still opens and that include and exclude are right. If the manual really is smaller, lower <code>min_coverage</code> once.</li>
+<li><strong>No pages, or nothing in scope</strong><br>The scope is narrower than the manual. Write a shorter Scope, such as the address up to <code>/docs/</code>, and save again.</li>
+<li><strong>Pages saved but nearly empty</strong><br>The site draws its pages with JavaScript. Set <code>crawler: playwright</code> in the profile.</li>
+<li><strong>"Playwright browsers are not installed"</strong><br>Open Setup and install crawlee's environment again; it brings the browser.</li>
+<li><strong>"Not a web address"</strong><br>The URL must start with https:// and name the site.</li>
+<li><strong>A Group the profile refuses</strong><br>Groups take lowercase letters, digits and hyphens only, and start with a letter or digit.</li>
+<li><strong>"... images could not be fetched"</strong><br>Some pictures were missing or refused on the site. The pages are saved anyway; the next round tries those pictures again.</li>
+</ul>
+<p>The full log of the last round is under the Log key in Rounds. The profile format is described in the crawlee README.</p>
+`
+
+/*
  * The profile a new target becomes: what only a person can choose, the name, the folder and whether
  * it is tracked, around what `profile draft` measured on the site, which is everything that decides
  * how big the target is. Its notes lead the file as comments, so the profile keeps the reasons for
  * its own scope the way every profile in the catalogue does.
  */
-function draft({ name, group, description, snapshot }, proposal) {
+function draft({ name, group, description, snapshot, assets }, proposal) {
     if (!proposal) return '# The profile is drafted from the site once the URL is measured.\n'
     const lines = proposal.notes.flatMap((line) => commentLines(line))
     const named = name || proposal.suggestedName
@@ -486,6 +540,7 @@ function draft({ name, group, description, snapshot }, proposal) {
         else lines.push(`${key}: ${yamlValue(value)}`)
     }
     if (snapshot) lines.push('snapshot: true')
+    if (assets) lines.push('assets: true')
     return `${lines.join('\n')}\n`
 }
 
@@ -1353,15 +1408,17 @@ function mount(ctx, container, handle) {
         const title = el('span', 'dya-title')
         const state = el('span', 'crw-status')
         const remove = iconKey('delete', 'Delete', 'dya-key--danger')
+        const helpKey = iconKey('help', 'Help')
+        withTip(helpKey, 'Help')
         const inspect = button('dya-button', 'Inspect')
         const save = button('dya-button dya-button--primary', 'Save')
         const actions = el('div', 'dya-join')
         const close = iconKey('close', 'Close')
         const end = el('div', 'dya-sheet__end')
-        end.append(actions, close)
+        end.append(helpKey, actions, close)
         const head = el('header', 'dya-sheet__head')
         head.append(title, state, end)
-        const problem = el('p', 'dya-problem dya-problem--box')
+        const problem = el('div', 'dya-problem dya-problem--box')
         problem.hidden = true
 
         const form = buildForm()
@@ -1400,7 +1457,9 @@ function mount(ctx, container, handle) {
         const shelves = el('div', 'crw-library')
         library.append(libraryHead, libraryProblem, shelves)
 
-        targets.append(grid, scrim, sheet, library)
+        const guide = buildGuide()
+
+        targets.append(grid, scrim, sheet, library, guide.node)
 
         let mode = null
         let current = null
@@ -1468,7 +1527,13 @@ function mount(ctx, container, handle) {
             state.replaceChildren()
             if (!text) return
             if (kind === 'error') {
-                problem.textContent = text
+                const what = el('a', 'dya-link', 'What to do')
+                what.href = '#'
+                what.addEventListener('click', (event) => {
+                    event.preventDefault()
+                    guide.show('trouble', what)
+                })
+                problem.replaceChildren(el('span', '', `${text} `), what)
                 problem.hidden = false
             } else if (kind === 'busy') {
                 state.append(el('span', 'dya-badge dya-badge--busy', text))
@@ -1556,7 +1621,12 @@ function mount(ctx, container, handle) {
         }
 
         close.addEventListener('click', leave)
-        scrim.addEventListener('click', () => (library.hidden ? leave() : shut()))
+        helpKey.addEventListener('click', () => guide.show(mode === 'new' ? 'start' : 'fields', helpKey))
+        scrim.addEventListener('click', () => {
+            if (!guide.node.hidden) guide.hide()
+            else if (library.hidden) leave()
+            else shut()
+        })
         libraryClose.addEventListener('click', () => shut())
 
         function browse(source) {
@@ -1669,9 +1739,10 @@ function mount(ctx, container, handle) {
         scrim.addEventListener('mousedown', (event) => event.preventDefault())
         root.addEventListener('keydown', (event) => {
             if (event.key !== 'Escape' || event.defaultPrevented) return
-            if (targets.hidden || (sheet.hidden && library.hidden)) return
+            if (targets.hidden || (sheet.hidden && library.hidden && guide.node.hidden)) return
             event.preventDefault()
-            if (library.hidden) leave()
+            if (!guide.node.hidden) guide.hide()
+            else if (library.hidden) leave()
             else shut()
         })
 
@@ -1693,7 +1764,7 @@ function mount(ctx, container, handle) {
         }
 
         async function refreshList() {
-            grid.replaceChildren(shelf('', [newTargetCard(), libraryCard()]))
+            grid.replaceChildren(shelf('', [newTargetCard(), libraryCard(), guideCard()]))
             try {
                 const [profiles, known] = await Promise.all([ctx.invoke('profiles'), ctx.invoke('state')])
                 if (profiles && profiles.needsEnvironment) {
@@ -1735,6 +1806,15 @@ function mount(ctx, container, handle) {
             icon.innerHTML = ctx.glyph('book')
             card.append(icon, el('span', 'dya-tile__name', 'Library'))
             card.addEventListener('click', () => browse(card))
+            return card
+        }
+
+        function guideCard() {
+            const card = button('dya-tile')
+            const icon = el('span', 'dya-tile__icon')
+            icon.innerHTML = ctx.glyph('help')
+            card.append(icon, el('span', 'dya-tile__name', 'Help'))
+            card.addEventListener('click', () => guide.show('start', card))
             return card
         }
 
@@ -1846,7 +1926,11 @@ function mount(ctx, container, handle) {
             if (mode === 'new') {
                 const values = form.values()
                 if (!values.url) {
-                    note('URL required', 'error')
+                    note('URL required: paste the address of a documentation page', 'error')
+                    return
+                }
+                if (values.group && !/^[a-z0-9][a-z0-9-]*$/.test(values.group)) {
+                    note('Group takes lowercase letters, digits and hyphens only, such as docs-labs', 'error')
                     return
                 }
                 const answer = proposal ?? (await measure())
@@ -1942,29 +2026,23 @@ function mount(ctx, container, handle) {
         }
 
         /*
-         * A new target, as a form of label and value on the one grid, every row the height of a
-         * control. The profile it makes is written out beside it as it is typed, and Enter in any
-         * field saves it.
+         * A new target, as a form of label and value on the one grid. Every field says under it, in
+         * one line, what it is for and what an empty field means, so nobody has to know the profile
+         * format to fill it in. The profile it makes is written out beside it as it is typed, and
+         * Enter in any field saves it.
          */
         function buildForm() {
             const node = el('div', 'dya-form')
             node.hidden = true
             const fields = {}
-            const placeholders = {
-                name: 'From the scope',
-                url: 'https://example.com/docs/',
-                scope: 'The folder of the URL',
-                group: 'docs-labs',
-                description: 'Optional',
-            }
-            for (const [key, label] of [
-                ['name', 'Name'],
-                ['url', 'URL'],
-                ['scope', 'Scope'],
-                ['group', 'Group'],
-                ['description', 'Description'],
-            ]) {
-                const placeholder = placeholders[key]
+            const rows = [
+                ['url', 'URL', 'https://example.com/docs/', 'Any page of the documentation to keep. Paste it from the browser.'],
+                ['scope', 'Scope', 'The folder of the URL', 'Only pages under this address are kept. Empty keeps the folder the URL is in.'],
+                ['name', 'Name', 'From the scope', 'What the target is called here. Empty takes it from the scope.'],
+                ['group', 'Group', 'docs-labs', 'The shelf it stands on. Lowercase letters, digits and hyphens.'],
+                ['description', 'Description', 'Optional', 'One line to remember what it is.'],
+            ]
+            for (const [key, label, placeholder, hint] of rows) {
                 const input = el('input', 'dya-field')
                 input.id = `crw-${key}-${crypto.randomUUID()}`
                 input.placeholder = placeholder
@@ -1972,16 +2050,24 @@ function mount(ctx, container, handle) {
                 fields[key] = input
                 const name = el('label', 'dya-label', label)
                 name.htmlFor = input.id
-                node.append(name, input)
+                const value = el('div', 'dya-form__stack')
+                value.append(input, el('span', 'dya-meta dya-meta--wrap', hint))
+                node.append(name, value)
             }
-            const snapshot = el('input', 'dya-checkbox')
-            snapshot.type = 'checkbox'
-            snapshot.id = `crw-track-${crypto.randomUUID()}`
-            const trackLabel = el('label', 'dya-label', 'Track changes')
-            trackLabel.htmlFor = snapshot.id
-            const trackValue = el('div', 'dya-form__value')
-            trackValue.append(snapshot)
-            node.append(trackLabel, trackValue)
+
+            function tick(label, hint) {
+                const box = el('input', 'dya-checkbox')
+                box.type = 'checkbox'
+                box.id = `crw-tick-${crypto.randomUUID()}`
+                const name = el('label', 'dya-label', label)
+                name.htmlFor = box.id
+                const value = el('div', 'dya-form__value')
+                value.append(box, el('span', 'dya-meta dya-meta--wrap', hint))
+                node.append(name, value)
+                return box
+            }
+            const snapshot = tick('Track changes', 'Keep every page and report what changed after each round.')
+            const assets = tick('Images and diagrams', 'Also keep the pictures and diagrams the pages show.')
 
             node.addEventListener('input', (event) => {
                 confirmClose.reset()
@@ -2005,20 +2091,69 @@ function mount(ctx, container, handle) {
                     group: fields.group.value.trim(),
                     description: fields.description.value.trim(),
                     snapshot: snapshot.checked,
+                    assets: assets.checked,
                 }),
                 filled: () => Object.values(fields).some((input) => input.value.trim()),
                 suggest(answer) {
-                    fields.name.placeholder = answer.suggestedName || placeholders.name
-                    fields.scope.placeholder = answer.scope || placeholders.scope
+                    fields.name.placeholder = answer.suggestedName || 'From the scope'
+                    fields.scope.placeholder = answer.scope || 'The folder of the URL'
                 },
                 reset() {
-                    for (const [key, input] of Object.entries(fields)) {
-                        input.value = ''
-                        input.placeholder = placeholders[key]
+                    for (const [key, , placeholder] of rows) {
+                        fields[key].value = ''
+                        fields[key].placeholder = placeholder
                     }
                     snapshot.checked = true
+                    assets.checked = false
                 },
-                focus: () => fields.name.focus(),
+                focus: () => fields.url.focus(),
+            }
+        }
+
+        /*
+         * The guide: everything a person needs to add a target or mend one without asking anybody,
+         * as a sheet over the view. It opens at the part the moment calls for, the steps from a new
+         * target, the fields from an open one and the troubles from an error, and every part is
+         * one scroll away from the others.
+         */
+        function buildGuide() {
+            const node = el('section', 'dya-sheet dya-sheet--modal crw-sheet')
+            node.setAttribute('role', 'dialog')
+            node.setAttribute('aria-modal', 'true')
+            node.hidden = true
+            const shut = iconKey('close', 'Close')
+            const end = el('div', 'dya-sheet__end')
+            end.append(shut)
+            const head = el('header', 'dya-sheet__head')
+            head.append(el('span', 'dya-title', 'How targets work'), end)
+            const body = el('div', 'dya-prose crw-guide')
+            body.innerHTML = GUIDE
+            node.append(head, body)
+            let from = null
+
+            function hide() {
+                node.hidden = true
+                if (sheet.hidden && library.hidden) {
+                    scrim.hidden = true
+                    grid.inert = false
+                }
+                if (from && from.isConnected) from.focus()
+                from = null
+            }
+            shut.addEventListener('click', hide)
+
+            return {
+                node,
+                hide,
+                show(part, source) {
+                    from = source ?? null
+                    grid.inert = true
+                    scrim.hidden = false
+                    node.hidden = false
+                    const anchor = body.querySelector(`[data-part="${part}"]`)
+                    body.scrollTop = anchor ? anchor.offsetTop - body.offsetTop : 0
+                    shut.focus()
+                },
             }
         }
 

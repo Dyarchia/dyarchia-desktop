@@ -1,6 +1,6 @@
 import { glyph, injectStyles } from '@dyarchia/sdk'
 import type { PluginContext } from '@dyarchia/sdk'
-import { CONVERTIBLE, MIME_TYPES } from './media.js'
+import { CONVERTIBLE, MIME_TYPES } from './formats.js'
 
 interface Media {
     path: string
@@ -93,7 +93,7 @@ const STYLES = `
 }
 `
 
-export function activate(ctx: PluginContext): void {
+export function activatePlayer(ctx: PluginContext): void {
     const opener = (extensions: string[]): void =>
         ctx.registerOpener(
             {
@@ -109,7 +109,7 @@ export function activate(ctx: PluginContext): void {
             }
         )
     opener(Object.keys(MIME_TYPES))
-    const convertible = ctx.invoke('ffmpeg') as Promise<boolean>
+    const convertible = ctx.invoke('player-ffmpeg') as Promise<boolean>
     void convertible.then((has) => {
         if (has) opener(CONVERTIBLE)
     })
@@ -119,7 +119,7 @@ export function activate(ctx: PluginContext): void {
         title: 'Open media',
         icon: PLAYER_ICON,
         run: async () => {
-            const path = (await ctx.invoke('pick')) as string | null
+            const path = (await ctx.invoke('player-pick')) as string | null
             if (path) await ctx.shell.open({ path })
         }
     })
@@ -129,10 +129,11 @@ export function activate(ctx: PluginContext): void {
             id: 'player',
             title: 'Player',
             icon: PLAYER_ICON,
-            duplicable: true
+            duplicable: true,
+            launcher: false
         },
         (container, handle) => {
-            injectStyles(ctx.pluginId, STYLES)
+            injectStyles(`${ctx.pluginId}-player`, STYLES)
 
             const root = document.createElement('div')
             root.className = 'player'
@@ -157,7 +158,7 @@ export function activate(ctx: PluginContext): void {
             back.innerHTML = glyph('close')
             back.setAttribute('aria-label', 'Close')
             const close = (): void => {
-                void ctx.invoke('release', handle.instanceId)
+                void ctx.invoke('player-release', handle.instanceId)
                 showEmpty()
             }
             back.onclick = close
@@ -232,13 +233,13 @@ export function activate(ctx: PluginContext): void {
                 stage.replaceChildren(wait)
                 handle.setTitle(media.name)
                 back.hidden = false
-                const off = ctx.on('progress', (instance: unknown, percent: unknown) => {
+                const off = ctx.on('player-progress', (instance: unknown, percent: unknown) => {
                     if (instance !== handle.instanceId) return
                     ring.style.setProperty('--dya-ring-done', String(Math.floor(Number(percent) / 5)))
                     figure.textContent = `${Number(percent)}%`
                 })
                 try {
-                    return (await ctx.invoke('prepare', media.path, handle.instanceId)) as Media
+                    return (await ctx.invoke('player-prepare', media.path, handle.instanceId)) as Media
                 } finally {
                     off()
                 }
@@ -258,7 +259,7 @@ export function activate(ctx: PluginContext): void {
 
             function subtitle(element: HTMLVideoElement, path: string): void {
                 for (const url of captions.splice(0)) URL.revokeObjectURL(url)
-                void (ctx.invoke('subtitles', path) as Promise<{ lang: string; label: string; text: string }[]>).then((found) => {
+                void (ctx.invoke('player-subtitles', path) as Promise<{ lang: string; label: string; text: string }[]>).then((found) => {
                     if (disposed || !element.isConnected) return
                     const reader = navigator.language.slice(0, 2).toLowerCase()
                     let chosen = false
@@ -334,8 +335,8 @@ export function activate(ctx: PluginContext): void {
                 if (busy) return
                 busy = true
                 try {
-                    await ctx.invoke('release', handle.instanceId)
-                    let media = (await ctx.invoke('media', path)) as Media
+                    await ctx.invoke('player-release', handle.instanceId)
+                    let media = (await ctx.invoke('player-media', path)) as Media
                     if (disposed) return
                     const converted = media.convert
                     if (converted) {
@@ -353,7 +354,7 @@ export function activate(ctx: PluginContext): void {
             }
 
             async function pick(): Promise<void> {
-                const path = (await ctx.invoke('pick')) as string | null
+                const path = (await ctx.invoke('player-pick')) as string | null
                 if (path) await play(path)
             }
 
@@ -370,7 +371,7 @@ export function activate(ctx: PluginContext): void {
             return () => {
                 disposed = true
                 for (const url of captions.splice(0)) URL.revokeObjectURL(url)
-                void ctx.invoke('release', handle.instanceId)
+                void ctx.invoke('player-release', handle.instanceId)
                 instances.delete(handle.instanceId)
                 container.replaceChildren()
             }

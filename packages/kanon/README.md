@@ -79,21 +79,18 @@ button word, tab, title, path and line of code. A Dyarchia mark is drawn in `tex
 ## Components
 
 ```text
-Structure    pane bar (--flush --inset __group) card (--lift --selected --danger --warning --marked
-             --pending --ghosted --carried) card__header masthead carved splitter stack
-             sheet (--side --modal __head __end) well lanes lane (--accept --refuse) drop-line drop-box grid toolbar
+Structure    pane bar (--flush __group) card card__header carved splitter stack sheet (--modal __head __end) grid toolbar
 Keys         button (--primary --danger --resolve __state __answer) key (--active --success --danger)
              chip (--accept) join tile (--dense --new __icon __head __name __note) winkey (--close) reveal (--held) reveals
-Input        field (--auto --prose --code __label) select checkbox (:indeterminate) form (__value __stack __split __actions)
-Pills        tag pills badge light (both --success --warning --danger --busy) ring (--current --busy)
-Hue          hue--<name> dot legend glyph (--mark --close)   (blue purple cyan)
+Input        field (--auto) select checkbox (:indeterminate) form (__value __stack __actions)
+Pills        tag pills badge (--warning --busy) light (--success --warning --danger --busy) ring (--current --busy)
+Hue          hue--<name> glyph (--mark --close)   (blue purple cyan)
 Content      link table (--bare __num __fit __name __subject __end __prose __section) row (--selected) files file (__name)
-             stat (__figure __value __unit __text) title text (--success --warning --danger)
-             label eyebrow value name meta (--sm --lift --wrap) mono key-label (--leave) problem (--box)
-             entry (--row __head __text __body; aria-current) notice (__body __title __text)
-             steps step (--said --error --warning --quiet __time __verb __subject (--code) __said __detail)
-Documents    prose (__figure) prose__scroll code (--wrap __line --at __<highlight.js scope>) editor (--field) terminal log math (--block)
-Layers       menu (__search __list __group __text __note __arrow __empty) menu__item (--selected --active --tall) tip scrim
+             title text (--success --warning --danger)
+             label eyebrow value name meta (--wrap) mono key-label (--leave) problem (--box)
+             entry (__head __text; aria-current) notice (__body __title __text)
+Documents    prose (__figure) prose__scroll code (--wrap __line --at __<highlight.js scope>) editor log math (--block)
+Layers       menu menu__item tip scrim
              palette (__body __apps __app __pin __list __row __icon __name __meta)
 Navigation   tabs tab (--dock __action --close)   Absence  empty (__actions) loading
 ```

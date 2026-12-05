@@ -395,11 +395,6 @@
     padding-right: 0;
 }
 
-.dya-bar--inset {
-    min-height: 0;
-    padding: 0;
-}
-
 /*
  * Controls that belong together inside a bar. The group is what wraps: a bar at panel width
  * breaks between groups and never inside one, so a scope and its field are never left on
@@ -422,41 +417,12 @@
     border-radius: var(--dya-radius-card);
 }
 
-/*
- * A card that is itself the thing opened or picked up: a kanban card opens its drawer and is
- * dragged between columns. It answers the pointer with its ground, and its border stays free for
- * selection and trouble.
- */
-.dya-card--lift {
-    cursor: pointer;
-    transition: background-color var(--dya-dur-fast) var(--dya-ease);
-}
-
-.dya-card--lift:hover {
-    background-color: var(--dya-hover-wash);
-}
-
 .dya-card__header {
     display: flex;
     align-items: center;
     gap: var(--dya-space-3);
     min-height: 44px;
     padding: 0 var(--dya-space-4);
-}
-
-/*
- * The band at the head of a view: what the view is about, said once. It is a card and not a key,
- * because a header is not pressable. It wraps, because at 400px a stat, a name and two badges are
- * three lines and not one.
- */
-.dya-masthead {
-    display: flex;
-    align-items: center;
-    gap: var(--dya-space-4);
-    flex-wrap: wrap;
-    padding: var(--dya-space-4);
-    border: var(--dya-border-width) solid var(--dya-hairline);
-    border-radius: var(--dya-radius-card);
 }
 
 /*
@@ -730,7 +696,7 @@
 
 /*
  * A tile whose content is a row instead of an icon: a name, what is happening to it, and the
- * tallies under. Its name is data, a board, a file, a host, so it keeps its case, where the icon
+ * tallies under. Its name is data, a target, a file, a host, so it keeps its case, where the icon
  * tile names a panel and is therefore a label.
  */
 .dya-tile--dense {
@@ -777,7 +743,6 @@
 .dya-key:hover {
     color: var(--dya-text);
 }
-
 
 .dya-key > svg {
     width: 15px;
@@ -951,36 +916,7 @@ textarea.dya-field {
 }
 
 /*
- * A sentence typed into a field: a title, a brief, a description. It keeps the field's face and
- * takes the body's leading, because it is prose and wraps.
- */
-.dya-field--prose {
-    font-family: var(--dya-font-sans);
-    font-size: var(--dya-size-body);
-    line-height: var(--dya-leading-body);
-    letter-spacing: normal;
-}
-
-/*
- * Data typed into a field: an id, a matcher, a list of names one to a line, a table as JSON. It is
- * mono in its own case like every other piece of data, in the field's own ink, and a textarea
- * wearing it is as tall as what it holds, one line while it is empty.
- */
-.dya-field--code {
-    font-family: var(--dya-font-mono);
-    font-size: var(--dya-size-mono);
-    letter-spacing: var(--dya-tracking-mono);
-}
-
-textarea.dya-field--code {
-    field-sizing: content;
-    min-height: var(--dya-size-control);
-    padding-block: calc((var(--dya-size-control) - 1lh) / 2 - var(--dya-border-width));
-    resize: none;
-}
-
-/*
- * A grid is a gallery of things of one kind, tiles, boards, targets, each of a fixed width. A wider
+ * A grid is a gallery of things of one kind, tiles, targets, files, each of a fixed width. A wider
  * pane holds more of them to a row and never makes them wider. There is no column system: a panel
  * is not a page, and what it shows beside what is decided by the panel, region by region.
  */
@@ -1062,27 +998,6 @@ textarea.dya-field--code {
     align-self: flex-start;
 }
 
-/*
- * A value divided in three equal cells, so a row of headings stands column for column over the
- * rows it names.
- */
-.dya-form > .dya-form__split {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
-    gap: var(--dya-space-3);
-}
-
-.dya-form__split > * {
-    min-width: 0;
-}
-
-.dya-form__split > .dya-label {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--dya-size-control);
-}
-
 .dya-form > .dya-form__actions {
     grid-column: 1 / -1;
     display: flex;
@@ -1117,13 +1032,6 @@ textarea.dya-field--code {
     color: var(--dya-text);
     white-space: nowrap;
     overflow: hidden;
-}
-
-.dya-field__label {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .dya-select > .dya-field::picker-icon {
@@ -1168,20 +1076,6 @@ textarea.dya-field--code {
     color: var(--dya-text);
 }
 
-/*
- * Where a choice comes from, when it is not made here: `follows the board` on the entry that inherits.
- * It is said in the list, beside the value, and not in the closed control, which shows only what
- * will be used. The closed control is the select's own button holding a `selectedcontent`.
- */
-.dya-select__note {
-    margin-inline-start: auto;
-    padding-inline-start: var(--dya-space-3);
-    font-family: var(--dya-font-sans);
-    font-size: var(--dya-size-body-xs);
-    letter-spacing: var(--dya-tracking-ui);
-    color: var(--dya-text-faint);
-}
-
 .dya-select > .dya-field > button {
     all: unset;
     display: flex;
@@ -1193,10 +1087,6 @@ textarea.dya-field--code {
 .dya-select selectedcontent {
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.dya-select selectedcontent .dya-select__note {
-    display: none;
 }
 
 .dya-select hr {
@@ -1307,7 +1197,7 @@ textarea.dya-field--code {
  */
 /*
  * Hue is the categorical axis: which of several things of one kind this is, which group of
- * corpora, which agent. It is not status, which has green, yellow and red to itself, and it is
+ * corpora. It is not status, which has green, yellow and red to itself, and it is
  * not emphasis, so the three hues are the three colours of the palette that mean nothing else:
  * blue, purple and cyan.
  *
@@ -1321,32 +1211,11 @@ textarea.dya-field--code {
 .dya-hue--cyan { --dya-hue: var(--dya-cyan-ink); --dya-hue-light: var(--dya-cyan); }
 
 /*
- * Hue is spent sparingly: a mark beside a name, not a fill around it. The dot says which one; the
- * name stays in the ink of every other name, and the loud colour on a row is left to the light.
- */
-.dya-legend {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--dya-space-2);
-    min-width: 0;
-}
-
-.dya-dot {
-    display: inline-block;
-    flex: none;
-    width: 8px;
-    height: 8px;
-    border-radius: var(--dya-radius-full);
-    background: var(--dya-hue-light, var(--dya-idle));
-}
-
-/*
  * A light on its own: the state of a row, a run or a card where a whole pill would be too much.
  * The same dot a status pill carries, the same three colours, grey when it has nothing to say, and
  * none of them glows. `--busy` is a thing under way with no outcome yet: a ring in the top ink,
  * hollow because the outcome is still to fill it, and still, because nothing animates forever.
- * A light is status and nothing else; which one of several things this is, is a hue and a
- * `.dya-dot`.
+ * A light is status and nothing else; which one of several things this is, is a hue.
  */
 .dya-light {
     --dya-light: var(--dya-idle);
@@ -1376,9 +1245,8 @@ textarea.dya-field--code {
 }
 
 /*
- * The dot when the thing it marks has a face: a plugin's icon on its tab and its row in Setup, the
- * mark of the program a terminal is running, the agent a card goes to. A shape is read before a
- * colour is.
+ * The dot when the thing it marks has a face: a plugin's icon on its tab and its row in Setup. A
+ * shape is read before a colour is.
  */
 .dya-glyph {
     display: inline-grid;
@@ -1395,8 +1263,7 @@ textarea.dya-field--code {
 }
 
 /*
- * Somebody else's mark: the program a terminal runs, the agent a card goes to. It is theirs, not
- * the panel's, so it never wears the panel's hue. A mark with colours of its own keeps them; a
+ * Somebody else's mark, such as a plugin's own in Setup. It is theirs, not the panel's, so it never wears the panel's hue. A mark with colours of its own keeps them; a
  * monochrome one takes the ink of the text beside it.
  */
 .dya-glyph--mark {
@@ -1424,25 +1291,11 @@ textarea.dya-field--code {
     background: var(--dya-light);
 }
 
-.dya-badge--success {
-    --dya-light: var(--dya-success);
-    border-color: var(--dya-success-line);
-    background: var(--dya-success-soft);
-    color: var(--dya-success-ink);
-}
-
 .dya-badge--warning {
     --dya-light: var(--dya-warning);
     border-color: var(--dya-warning-line);
     background: var(--dya-warning-soft);
     color: var(--dya-warning-ink);
-}
-
-.dya-badge--danger {
-    --dya-light: var(--dya-danger);
-    border-color: var(--dya-danger-line);
-    background: var(--dya-danger-soft);
-    color: var(--dya-danger-ink);
 }
 
 .dya-badge--busy {
@@ -1468,53 +1321,12 @@ textarea.dya-field--code {
 /*
  * Lines of a thing stacked one under another: a name, its pills, the line under them. A pill row
  * never touches the line that follows it; the stack keeps 8px between every line it holds, which
- * is the one block gap a card, an entry's head or a drawer's meta uses under a row of pills.
+ * is the one block gap a card or an entry's head uses under a row of pills.
  */
 .dya-stack {
     display: flex;
     flex-direction: column;
     gap: var(--dya-space-2);
-    min-width: 0;
-}
-
-/*
- * One figure that is the point of a screen, its unit, and what it is called. The numeral is set in
- * the serif at display size and weight 300: loud by size and never by weight. At most one per view.
- */
-.dya-stat {
-    display: flex;
-    align-items: baseline;
-    gap: var(--dya-space-2);
-    flex: none;
-}
-
-.dya-stat__figure {
-    display: flex;
-    align-items: baseline;
-    gap: 2px;
-}
-
-.dya-stat__value {
-    font-family: var(--dya-font-mono);
-    font-size: var(--dya-size-display);
-    font-weight: var(--dya-weight-light);
-    letter-spacing: var(--dya-tracking-display);
-    line-height: var(--dya-leading-tight);
-    color: var(--dya-text);
-}
-
-.dya-stat__unit {
-    font-family: var(--dya-font-mono);
-    font-size: var(--dya-size-h3);
-    font-weight: var(--dya-weight-light);
-    line-height: var(--dya-leading-tight);
-    color: var(--dya-text-faint);
-}
-
-.dya-stat__text {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
     min-width: 0;
 }
 
@@ -1720,11 +1532,6 @@ textarea.dya-field--code {
     animation: dya-slide-up-fade var(--dya-dur-fast) var(--dya-ease-out);
 }
 
-.dya-sheet--side {
-    inset-inline-start: auto;
-    width: 50%;
-}
-
 /*
  * A sheet for one errand, choosing or making something, rather than for reading: centred, as wide
  * as a list of names needs and no wider, with the scrim showing round it, so it reads as a box
@@ -1738,7 +1545,7 @@ textarea.dya-field--code {
 }
 
 /*
- * The head of a sheet or a drawer: its title, what state the thing is in, and the keys that
+ * The head of a sheet: its title, what state the thing is in, and the keys that
  * close or widen it, on one line at the control's height and centred on it. The state is a pill,
  * never a key: nothing in a head is pressable but its end. `__end` holds the trailing strip and
  * takes the rest of the line before it.
@@ -1894,75 +1701,10 @@ textarea.dya-field--code {
     color: var(--dya-text);
 }
 
-.dya-menu__item--selected {
-    color: var(--dya-text);
-}
-
-/*
- * A menu that is searched and grouped. The field sits on top, the rows scroll under it, a group is
- * named by a label, and a row can carry a second line: what the choice is, then a note on it in
- * the muted ink. The row the keyboard is on is lit like the row under the pointer, and a row that
- * cannot be chosen goes to the muted ink.
- */
-/*
- * A field above rows keeps the rows' inset, so what is typed stands over the words it finds.
- */
-.dya-menu__search {
-    flex: none;
-    margin-bottom: var(--dya-space-1);
-    padding-inline: var(--dya-space-2);
-}
-
-.dya-menu__list {
-    overflow-y: auto;
-}
-
-.dya-menu__group {
-    padding: var(--dya-space-2) var(--dya-space-2) var(--dya-space-1);
-}
-
-.dya-menu__item--tall {
-    height: auto;
-    min-height: 26px;
-    padding: var(--dya-space-1) var(--dya-space-2);
-}
-
-.dya-menu__item--active {
-    background-color: var(--dya-press-wash);
-    color: var(--dya-text);
-}
-
 .dya-menu__item:disabled {
     background-color: transparent;
     color: var(--dya-text-muted);
     cursor: default;
-}
-
-.dya-menu__text {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    text-align: left;
-    line-height: var(--dya-leading-body);
-    overflow-wrap: anywhere;
-}
-
-.dya-menu__note {
-    font-family: var(--dya-font-sans);
-    font-size: var(--dya-size-label-sm);
-    letter-spacing: var(--dya-tracking-ui);
-    color: var(--dya-text-faint);
-}
-
-.dya-menu__arrow {
-    flex: none;
-    color: var(--dya-text-muted);
-}
-
-.dya-menu__empty {
-    padding: var(--dya-space-3);
 }
 
 .dya-tip {
@@ -2070,7 +1812,6 @@ textarea.dya-field--code {
     max-width: 44ch;
 }
 
-
 .dya-empty__actions {
     display: flex;
     align-items: center;
@@ -2092,20 +1833,6 @@ textarea.dya-field--code {
     overflow-wrap: anywhere;
 }
 
-/*
- * The meta rank has two more steps. `--sm` is the line under a name on a card, where the mono at
- * its smallest keeps two lines of data under one line of words. `--lift` raises one word of it to
- * the top ink, the one fact on the line that decides something. `--wrap` lets it break, for a
- * path or a problem that must be read whole.
- */
-.dya-meta--sm {
-    font-size: var(--dya-size-label-sm);
-}
-
-.dya-meta--lift {
-    color: var(--dya-text);
-}
-
 .dya-meta--wrap {
     white-space: normal;
     overflow: visible;
@@ -2117,101 +1844,12 @@ textarea.dya-field--code {
 }
 
 /*
- * A card's states, all on its border and its ground so its contents never move. Selected is the
- * accent on the border, trouble is red, waiting on a person is yellow, marked for a bulk action is
- * the accent's soft ground. Pending and ghosted fade it: a request in flight, and the place a card
- * is being dragged from.
- */
-.dya-card--selected {
-    border-color: var(--dya-accent);
-}
-
-.dya-card--danger {
-    border-color: var(--dya-danger);
-}
-
-.dya-card--warning {
-    border-color: var(--dya-warning);
-}
-
-/*
- * A marked card is tinted with the accent's soft ground, and on that ground the muted ink is not
- * text: 4.16 over the panel, 2.87 at card-peak. Inside a marked card the muted ink is the top ink
- * (7.08 at card-peak), and size and weight carry the hierarchy for as long as the mark lasts.
- */
-.dya-card--marked {
-    --dya-text-muted: var(--dya-text);
-    background-color: var(--dya-accent-soft);
-}
-
-.dya-card--pending {
-    opacity: 0.6;
-    cursor: progress;
-}
-
-.dya-card--ghosted {
-    opacity: 0.35;
-}
-
-/*
- * The copy that follows the pointer while a card is carried: it floats, so it takes the overlay's
- * shadow and the panel's solid black, and nothing it passes over reads through it.
- */
-.dya-card--carried {
-    background: var(--dya-panel);
-    box-shadow: var(--dya-elev-overlay);
-}
-
-/*
- * Lanes: the stages of one board, as strips of it rather than cards on it. Flush and transparent,
- * so the ground reads through the board as through every other panel, with
- * a hairline before every lane but the first, so no border doubles. A lane answers a drag with
- * its ground: the accent's soft ground where a card may land, red's soft ground where it may not,
- * and nothing is dimmed. The line is where it lands, and the drop box is the place to drop into an
- * empty lane, drawn only while dragging.
- */
-.dya-lanes {
-    display: flex;
-    align-items: stretch;
-}
-
-.dya-lane {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-}
-
-.dya-lane + .dya-lane {
-    border-inline-start: var(--dya-border-width) solid var(--dya-hairline);
-}
-
-.dya-lane--accept {
-    background: var(--dya-accent-soft);
-}
-
-/*
- * A chip that takes what is dragged over it, a folder taking a bookmark: the lane's soft accent
+ * A chip that takes what is dragged over it, a folder taking a bookmark: the soft accent
  * ground, its word in the top ink at 12.68 on that ground.
  */
 .dya-chip--accept {
     border-color: var(--dya-accent);
     background-color: var(--dya-accent-soft);
-}
-
-.dya-lane--refuse {
-    background: var(--dya-danger-soft);
-}
-
-.dya-drop-line {
-    height: 2px;
-    background: var(--dya-accent);
-    pointer-events: none;
-}
-
-.dya-drop-box {
-    min-height: var(--dya-space-12);
-    border: var(--dya-border-width) dashed var(--dya-dashed);
-    border-radius: var(--dya-radius);
 }
 
 /*
@@ -2235,13 +1873,6 @@ textarea.dya-field--code {
     color: var(--dya-text);
     font: inherit;
     text-align: left;
-}
-
-.dya-entry--row {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--dya-space-2);
 }
 
 button.dya-entry {
@@ -2283,44 +1914,6 @@ button.dya-entry__head {
     color: var(--dya-text);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-}
-
-.dya-entry--row > .dya-entry__text {
-    flex: 1 0 100%;
-    color: var(--dya-text-muted);
-}
-
-.dya-entry__body {
-    margin: 0;
-    padding: var(--dya-space-2);
-    border-radius: var(--dya-radius);
-    background: var(--dya-field);
-    font-family: var(--dya-font-mono);
-    font-size: var(--dya-size-mono-xs);
-    letter-spacing: var(--dya-tracking-mono);
-    line-height: var(--dya-leading-body);
-    color: var(--dya-text-muted);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-/*
- * Steps: what an agent or a process did, one line a step, in the order it did it. Three columns,
- * when, what kind of thing, and on what: the time in the quietest mono, the verb in the sans, the
- * subject in the mono because it is a command, a path or a name. A subject that has more behind it
- * is a button that opens `__detail` under the line, where the full input and what came back sit
- * on the field. What the agent said is `--said`: prose across the verb and subject columns,
- * because a sentence is not a subject. `--error` puts the verb in red's ink and `--warning` in
- * yellow's; `--quiet` is a step that only marks time, such as the end of a turn. Below 400px the
- * time goes and the verb stands before the subject.
- */
-.dya-steps {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
 }
 
 /*
@@ -2369,116 +1962,6 @@ button.dya-entry__head {
     transform: rotate(90deg);
 }
 
-.dya-step {
-    display: grid;
-    grid-template-columns: 8ch 13ch minmax(0, 1fr);
-    column-gap: var(--dya-space-3);
-    align-items: baseline;
-    padding: 5px var(--dya-space-2);
-    border-radius: var(--dya-radius-sm);
-}
-
-.dya-step:has(> .dya-step__subject:hover) {
-    background: var(--dya-hover-wash);
-}
-
-.dya-step__time {
-    font-family: var(--dya-font-sans);
-    font-size: var(--dya-size-body-xs);
-    letter-spacing: var(--dya-tracking-ui);
-    font-variant-numeric: tabular-nums;
-    color: var(--dya-text-faint);
-}
-
-.dya-step__verb {
-    font-family: var(--dya-font-sans);
-    font-size: var(--dya-size-body-sm);
-    color: var(--dya-text-muted);
-    white-space: nowrap;
-}
-
-.dya-step__subject {
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: none;
-    background: none;
-    font-family: var(--dya-font-sans);
-    font-size: var(--dya-size-body-sm);
-    letter-spacing: var(--dya-tracking-ui);
-    line-height: var(--dya-leading-body);
-    text-align: left;
-    color: var(--dya-text);
-    overflow-wrap: anywhere;
-}
-
-/*
- * A subject that is a command or a path: in the mono, on one line, cut with an ellipsis, since the
- * step opens to show the whole of it.
- */
-.dya-step__subject--code {
-    font-family: var(--dya-font-mono);
-    font-size: var(--dya-size-mono-sm);
-    letter-spacing: var(--dya-tracking-mono);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-button.dya-step__subject {
-    cursor: pointer;
-}
-
-.dya-step__said {
-    grid-column: 2 / -1;
-    font-family: var(--dya-font-sans);
-    font-size: var(--dya-size-body-sm);
-    line-height: var(--dya-leading-body);
-    color: var(--dya-text);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.dya-step__detail {
-    grid-column: 2 / -1;
-    display: flex;
-    flex-direction: column;
-    gap: var(--dya-space-2);
-    margin-top: var(--dya-space-2);
-}
-
-.dya-step__detail[hidden] {
-    display: none;
-}
-
-.dya-step--error .dya-step__verb {
-    color: var(--dya-danger-ink);
-}
-
-.dya-step--warning .dya-step__verb {
-    color: var(--dya-warning-ink);
-}
-
-.dya-step--quiet .dya-step__verb,
-.dya-step--quiet .dya-step__subject {
-    color: var(--dya-text-muted);
-}
-
-@container pane (max-width: 399.98px) {
-    .dya-step {
-        grid-template-columns: auto minmax(0, 1fr);
-    }
-
-    .dya-step__time {
-        display: none;
-    }
-
-    .dya-step__said,
-    .dya-step__detail {
-        grid-column: 1 / -1;
-    }
-}
-
 /*
  * A problem: why something could not be done, said where it happened. In red's ink, and
  * broken anywhere, because the end of an error is usually the part that says what went wrong.
@@ -2497,43 +1980,6 @@ button.dya-step__subject {
     padding: var(--dya-space-2);
     border-radius: var(--dya-radius);
     background: var(--dya-field);
-}
-
-/*
- * A well: a region of a panel set on the panel face with no border, for a view held inside
- * another, such as a terminal under a form.
- */
-.dya-well {
-    background: var(--dya-panel);
-}
-
-/*
- * A terminal drawn by xterm, on the ground: its viewport is transparent so the panel shows through,
- * and its scrollbar is a thin thumb that appears under the pointer and nowhere else.
- */
-.dya-terminal .xterm .xterm-viewport {
-    background-color: transparent !important;
-}
-
-.dya-terminal .xterm .xterm-viewport::-webkit-scrollbar {
-    width: 8px;
-}
-
-.dya-terminal .xterm .xterm-viewport::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.dya-terminal .xterm .xterm-viewport::-webkit-scrollbar-thumb {
-    background-color: transparent;
-    border-radius: var(--dya-radius);
-}
-
-.dya-terminal .xterm .xterm-viewport:hover::-webkit-scrollbar-thumb {
-    background-color: var(--dya-border);
-}
-
-.dya-terminal .xterm .xterm-viewport::-webkit-scrollbar-thumb:hover {
-    background-color: var(--dya-border-strong);
 }
 
 /*
@@ -2705,22 +2151,6 @@ button.dya-step__subject {
 .dya-editor > textarea::selection {
     background: var(--dya-selected);
     color: transparent;
-}
-
-/*
- * An editor that is a form's value, a prompt or a body under its fields, is a field: the same
- * underline, brightening under the pointer and turning the accent while it is being written in.
- */
-.dya-editor--field {
-    border-bottom: var(--dya-border-width) solid var(--dya-border-strong);
-}
-
-.dya-editor--field:hover {
-    border-bottom-color: var(--dya-text-muted);
-}
-
-.dya-editor--field:focus-within {
-    border-bottom-color: var(--dya-accent);
 }
 
 /*

@@ -1,4 +1,4 @@
-import { app, webContents } from 'electron'
+import { webContents } from 'electron'
 import type { Session } from 'electron'
 import { execFile, spawn } from 'node:child_process'
 import { mkdir, rm, stat } from 'node:fs/promises'

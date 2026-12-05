@@ -12,10 +12,10 @@ import type { PluginMainContext } from '@dyarchia/sdk'
 /*
  * What each plugin needs before it can run, and how to go and get it.
  *
- * The shell ships every plugin and loads the ones this installation asked for. Two of them want
- * something the application cannot carry: kanban wants the Claude Code CLI, which is somebody
- * else's installer, and crawlee wants a Python interpreter and about 600 MB of packages, which is
- * too much to put in front of everybody who downloads a terminal. So a manifest declares what it
+ * The shell ships every plugin and loads the ones this installation asked for. Some of them want
+ * something the application cannot carry: Media wants FFmpeg and yt-dlp, and crawlee wants a
+ * Python interpreter and about 600 MB of packages, which is too much to put in front of everybody
+ * who downloads the application. So a manifest declares what it
  * needs, this module reports whether it is there, and for the kinds that can be acquired it
  * acquires them while saying what it is doing: a Python environment, and a binary the plugin
  * names with a download for each platform.
@@ -121,19 +121,6 @@ async function uvBinary(): Promise<string | null> {
  * knew how to test one plugin's post-install step would know about that plugin.
  */
 async function statusOf(pluginId: string, requirement: Requirement): Promise<Status[]> {
-    if (requirement.kind === 'command') {
-        const found = requirement.name ? await onPath(requirement.name) : null
-        return [
-            {
-                label: requirement.label,
-                met: found !== null,
-                acquirable: false,
-                detail: requirement.hint ?? 'Not on PATH',
-                ...(requirement.url ? { url: requirement.url } : {})
-            }
-        ]
-    }
-
     if (requirement.kind === 'python') {
         const uv = await uvBinary()
         const python = venvPython(pluginId)

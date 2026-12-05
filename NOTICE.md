@@ -40,9 +40,6 @@ NSIS, and elevate.exe from         zlib, MIT      the installer, and its elevati
 electron-builder
 React, React DOM                   MIT            the shell's own interface
 dockview, dockview-react           MIT            the panel layout
-xterm.js and its addons            MIT            the terminal panel's screen
-node-pty                           MIT            the pseudo-terminal behind it
-winpty, ConPTY / OpenConsole       MIT            what node-pty drives on Windows
 mermaid and the 65 packages under  MIT, BSD-3-    diagrams in the reader
 it (d3 and others)                 Clause (four
                                    d3 modules),
@@ -54,7 +51,6 @@ DOMPurify, by Cure53               MPL-2.0 or     sanitises that markdown before
 highlight.js                       BSD-3-Clause   the colour of code everywhere it is shown
 Inter                              OFL 1.1        the interface face
 Geist Mono                         OFL 1.1        the mono: labels, data, paths and code
-Lobe Icons, by LobeHub             MIT            the marks of the agent CLIs
 @ghostery/adblocker, by Ghostery,  MPL-2.0        blocks ads and trackers in the browser
 and its @remusao helpers
 tldts, by Rémi Berson              MIT            the domain parsing that engine uses
@@ -66,15 +62,9 @@ Ghostery's CDN on the user's machine and are not redistributed by this project.
 
 `LICENSE.electron.txt` and `LICENSES.chromium.html` are installed beside the executable, as
 Electron and Chromium require. `licenses/OFL.txt` carries the font licence, with every copyright
-notice, as the Open Font License requires of anything that bundles them. `licenses/lobe-icons.txt`
-carries the MIT notice of Lobe Icons (https://github.com/lobehub/lobe-icons), from which the
-monochrome marks in `packages/sdk/src/brands.ts` are taken unmodified. `licenses/highlight-js.txt`
+notice, as the Open Font License requires of anything that bundles them. `licenses/highlight-js.txt`
 carries the BSD 3-Clause notice of highlight.js (https://github.com/highlightjs/highlight.js), by
 Ivan Sagalaev and its contributors, which `packages/sdk/src/highlight.ts` bundles unmodified.
-
-Those marks are trademarks of the companies that own them. They are shown only to identify the
-program a terminal tab is running or the agent a card goes to, and Dyarchia Desktop is not
-affiliated with or endorsed by any of their owners.
 
 ## What is installed on demand
 
@@ -100,7 +90,7 @@ outside that environment.
 
 ## FFmpeg, fetched for Media
 
-Turning Media on in Setup downloads **FFmpeg** when the machine does not already have it; the
+Turning Media on in Setup downloads **FFmpeg** when the machine does not already have it; Media's
 player and the browser use the same binary when it is there. FFmpeg is the work of **the FFmpeg
 developers** (https://ffmpeg.org), who credit themselves collectively and name every contributor
 in the project's history (https://git.ffmpeg.org/ffmpeg); the binary says "Copyright (c)
@@ -122,9 +112,3 @@ contributors, released under the Unlicense. On Windows x64 it is the official `y
 which bundles a Python runtime and libraries under their own licences, extracted unmodified under
 `~/.dyarchia/tools/yt-dlp` and updated by its own `-U`. It runs this application's executable as
 its JavaScript runtime. It is not redistributed by this project.
-
-## What the kanban drives, and does not ship
-
-The kanban dispatches work to the coding agent command line tools the person has installed and
-pays for. None of them is bundled, vendored or modified, and none is a dependency of this
-project: the board runs whichever of them is on the PATH, and tells you when one is not.

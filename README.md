@@ -1,9 +1,5 @@
 # Dyarchia Desktop
 
-![A kanban board with its settings open beside Synthic, Claude Code, Codex and Grok terminals](docs/dya-desktop.png)
-
-![A kanban board, Claude Code and Codex terminals, and crawlee's corpus of documentation targets](docs/dya-desktop-two.png)
-
 **ALPHA — 0.8.2-alpha. Not a release. Expect breakage, and do not keep anything here that
 you cannot afford to lose.**
 
@@ -11,14 +7,11 @@ you cannot afford to lose.**
 
 - An Electron shell (Vite, React, TypeScript, dockview) that starts empty: every feature is a
   plugin discovered at runtime, with its own draggable, resizable, persistent panels.
-- Five plugins always load: Setup, the terminal, the reader, the player and Kanon, which offers
-  the themes in the palette. kanban, crawlee, the browser, Media and Kamini reach outside for
-  something and are a choice made in Setup, which says what each will download and where it will write.
-  Kamini makes agents, skills, commands, prompts, memory, rules and plugins once and exports them to
-  six agent CLIs; see `plugins/kamini/README.md`.
-  Choosing Media is choosing FFmpeg and yt-dlp: with them, the player also converts what
-  Chromium cannot play and the browser can save a page's video.
-- kanban drives real agent CLIs that spend real money; read `plugins/kanban/README.md` first.
+- Three plugins always load: Setup, the reader and Kanon, which offers the themes in the palette.
+  crawlee, the browser and Media reach outside for something and are a choice made in Setup,
+  which says what each will download and where it will write.
+  Choosing Media is choosing FFmpeg and yt-dlp: its player plays what Chromium plays, converts
+  what it cannot, and the browser can save a page's video.
 - The look is kanon, the design system in `packages/kanon`.
 - Writing a plugin: [docs/plugins.md](docs/plugins.md).
 
@@ -80,7 +73,7 @@ node scripts/release.mjs --publish
     Ctrl + = / Ctrl + -           zoom in / out
     Ctrl + 0                      reset zoom
     Ctrl + Tab / Ctrl + Shift+Tab next or previous panel in the group
-    Ctrl + W                      close the panel, unless a terminal has focus
+    Ctrl + W                      close the panel
     Ctrl + ,                      open Setup
     F12                           DevTools, in dev or under DYARCHIA_DEBUG=1
 

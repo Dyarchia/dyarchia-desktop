@@ -53,6 +53,7 @@ The profiles under `catalog/` are working examples.
     max_depth, max_pages               Link hops to follow and page cap
     include, exclude                   URL patterns: substring, glob, or re: regex
     snapshot                           Keep pages under data/ and report changes
+    assets                             With snapshot, also keep images and diagrams (--assets)
     min_success_rate, min_coverage     Refuse a snapshot from a run that failed or fell short
 
 ## Commands
@@ -80,6 +81,11 @@ Run as `uv run dyarchia-crawlee <command>`; `--help` lists each command's flags.
 - `--snapshot` stores each page as markdown with a manifest of hashes; changes are detected against
   disk, not git, and `--commit` commits only when content moved. A run below its success or
   coverage threshold writes nothing; a first snapshot and a pure reordering are not changes.
+- `assets` keeps every image a page shows and every inline SVG large enough to be a figure under
+  `assets/`, mapped per page in `assets.json`; an image is fetched once and removed when no page
+  uses it any more.
+- A source URL that now redirects to another host stops the run before crawling and names the
+  host to put in the profile, rather than finishing a round with zero pages.
 - `watch` locks the round and exits 0 (no change), 10 (changed), 1 (a target failed) or 30
   (another round holds the lock).
 - Search splits pages at headings into one SQLite FTS5 index per repository, refreshed before each
@@ -96,7 +102,8 @@ Run as `uv run dyarchia-crawlee <command>`; `--help` lists each command's flags.
 
 Lists the corpora, runs a round over all of them, a group or one target with per-target progress, edits
 and commits profiles, and searches, opening a hit in a markdown reader or the file manager. The palette
-offers Run round, New target and Search corpus. It shells out to this package's CLI, so it
+offers Run round, New target and Search corpus. Help, a tile in the library and a key on every sheet,
+explains each field and what to do when a target fails. It shells out to this package's CLI, so it
 needs `uv sync --dev` here; restart the shell after changing `main.py`.
 
 ## Tests

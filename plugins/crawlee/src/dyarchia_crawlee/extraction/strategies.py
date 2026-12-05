@@ -8,6 +8,7 @@ from typing import Any
 
 import trafilatura
 
+from dyarchia_crawlee.assets import ASSET_URLS, FIGURES, asset_urls, inline_figures
 from dyarchia_crawlee.extraction import frontmatter
 from dyarchia_crawlee.extraction.dom import DomAdapter, read_fields
 from dyarchia_crawlee.extraction.markup import (
@@ -127,6 +128,10 @@ def build_item(page: RawPage, spec: RunSpec) -> ScrapedItem:
     content = _content_for(spec.extract, page)
     if title is None and content:
         title = markdown_title(content)
+    if spec.assets:
+        fields[ASSET_URLS] = asset_urls(page.url, page.dom, content)
+        if figures := inline_figures(page.dom):
+            fields[FIGURES] = figures
 
     return ScrapedItem(
         url=page.url,

@@ -7,10 +7,13 @@ records status and hashes so a report can be produced without invoking git at al
 
 from __future__ import annotations
 
+import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from dyarchia_crawlee.assets import ASSETS_DIRNAME, INDEX_FILE, store_assets
 from dyarchia_crawlee.config import Settings
+from dyarchia_crawlee.crawlers.settings import effective_user_agent
 from dyarchia_crawlee.errors import RunAbortedError
 from dyarchia_crawlee.models import FailureRecord, PageStatus, RunSpec, ScrapedItem
 from dyarchia_crawlee.urls import snapshot_relative_path, strip_suffix
@@ -212,6 +215,14 @@ def take_snapshot(
 
     report = compare(previous, manifest, texts_before, texts_after)
 
+    warnings = churn_warnings(report)
+    if spec.assets:
+        user_agent = effective_user_agent(spec, settings)
+        warnings += store_assets(items, spec.fetch_suffix, directory, user_agent)
+    else:
+        shutil.rmtree(directory / ASSETS_DIRNAME, ignore_errors=True)
+        (directory / INDEX_FILE).unlink(missing_ok=True)
+
     persisted = previous is None or content_fingerprint(previous) != content_fingerprint(manifest)
     if persisted:
         save_manifest(manifest, directory)
@@ -225,7 +236,7 @@ def take_snapshot(
         written=written,
         deleted=deleted,
         persisted=persisted,
-        warnings=churn_warnings(report),
+        warnings=warnings,
     )
 
 

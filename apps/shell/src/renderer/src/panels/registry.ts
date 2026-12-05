@@ -10,6 +10,7 @@ export interface PanelDescriptor {
     width?: number
     maxWidth?: number
     modal?: boolean
+    launcher?: boolean
 }
 
 /*
@@ -32,7 +33,7 @@ export type PanelDispose = () => void
 export interface PanelHandle {
     readonly instanceId: string
     close(): void
-    setTitle(title: string | null, icon?: string | null): void
+    setTitle(title: string | null): void
     readonly toolbar: HTMLElement
 }
 
@@ -49,6 +50,12 @@ const listeners = new Set<() => void>()
 export function registerPanel(descriptor: PanelDescriptor, mount: PanelMount): void {
     panels.set(descriptor.id, { descriptor, mount })
     for (const listener of listeners) listener()
+}
+
+export function getLauncherPanels(): PanelDescriptor[] {
+    return getRegisteredPanels()
+        .map((panel) => panel.descriptor)
+        .filter((descriptor) => descriptor.launcher !== false)
 }
 
 /*
@@ -69,29 +76,6 @@ export function getPanel(id: string): RegisteredPanel | undefined {
 export function onRegistryChange(listener: () => void): () => void {
     listeners.add(listener)
     return () => listeners.delete(listener)
-}
-
-/*
- * The mark a panel instance wears on its tab while it wears one of its own. Kept here rather than
- * in dockview's parameters because those are saved with the layout, and a mark that names what a
- * terminal was running must not come back with a terminal that is running nothing.
- */
-const tabIcons = new Map<string, string>()
-const tabIconListeners = new Set<(instanceId: string) => void>()
-
-export function setTabIcon(instanceId: string, icon: string | null): void {
-    if (icon) tabIcons.set(instanceId, icon)
-    else tabIcons.delete(instanceId)
-    for (const listener of tabIconListeners) listener(instanceId)
-}
-
-export function getTabIcon(instanceId: string): string | undefined {
-    return tabIcons.get(instanceId)
-}
-
-export function onTabIconChange(listener: (instanceId: string) => void): () => void {
-    tabIconListeners.add(listener)
-    return () => tabIconListeners.delete(listener)
 }
 
 /*

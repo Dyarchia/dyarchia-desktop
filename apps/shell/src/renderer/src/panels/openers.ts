@@ -3,8 +3,7 @@
  *
  * A plugin that finds something worth reading — a search hit, a log line, an artifact — should be
  * able to put it in front of the user without knowing who will render it. Naming the reader would
- * make the finder depend on a plugin that is optional and deletable, which is the coupling the
- * MCP offer folder already refuses for agents; this is the same refusal for panels.
+ * make the finder depend on a plugin that is optional and deletable.
  *
  * So a reader registers the extensions it understands and the panel that renders them, and a
  * finder asks whether anything opens a path rather than asking for a plugin by name. When nothing

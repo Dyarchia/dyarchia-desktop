@@ -162,10 +162,13 @@ def test_words_together_outrank_words_apart_and_the_answer_says_so(tmp_path: Pat
     assert widened[0].match == 'any'
 
 
-def test_punctuation_never_reaches_the_parser() -> None:
-    assert search.match_expression('foo(bar) AND "baz"') == '"foo" "bar" "AND" "baz"'
+def test_punctuation_never_reaches_the_parser(tmp_path: Path) -> None:
+    root = repository(tmp_path / 'corpus', 'docs', {'https://s/one': 'foo bar baz\n'})
+    settings = settings_for(tmp_path, root)
+
+    assert [hit.url for hit in search.search('foo(bar) AND "baz"', settings=settings)] == ['https://s/one']
     with pytest.raises(DyarchiaCrawleeError):
-        search.match_expression('!!!')
+        search.search('!!!', settings=settings)
 
 
 def test_an_unknown_repository_is_refused_by_name(tmp_path: Path) -> None:

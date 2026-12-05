@@ -8,7 +8,6 @@ import type { PluginNotice } from './notices'
 import { declarePythonPlugin, invokePythonPlugin, startPythonPlugin } from './pythonHost'
 import { dataHome, root } from './paths'
 import { hasChosen, isCore, isEnabled, loadEnabled, saveEnabled } from './pluginStore'
-import { withdrawDisabledOffers } from './offers'
 import { findBinary } from './tools'
 
 export interface PluginRequirement {
@@ -188,9 +187,6 @@ async function discoverPlugins(): Promise<void> {
         catalogue.set(id, entry)
         if (isEnabled(id, enabled, app.isPackaged)) plugins.set(id, entry)
     }
-
-    const withdrawn = await withdrawDisabledOffers(new Set(catalogue.keys()), (id) => plugins.has(id))
-    for (const id of withdrawn) console.log(`[plugins] withdrew the MCP offer of ${id}, which is not enabled`)
 }
 
 function servePluginFile(request: Request): Promise<Response> | Response {

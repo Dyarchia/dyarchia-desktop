@@ -341,17 +341,6 @@ def stale(root: Path, settings: Settings | None = None) -> str | None:
     return None
 
 
-def match_expression(query: str) -> str:
-    """Turn free text into an FTS5 expression that cannot raise on the user's punctuation.
-
-    Every word becomes a quoted phrase token joined by the implicit AND, so `Record Type` finds
-    chunks holding both words and `foo(bar)` does not reach the parser as an operator. An empty
-    query is refused rather than matched against everything.
-    """
-    words = _words(query)
-    return ' '.join(f'"{word}"' for word in words)
-
-
 def _words(query: str) -> list[str]:
     words = [word.replace('"', '') for word in WORD.findall(query)]
     words = [word for word in words if word]

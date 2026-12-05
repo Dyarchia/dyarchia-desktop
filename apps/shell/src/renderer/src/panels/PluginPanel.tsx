@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { IDockviewPanelProps } from 'dockview-react'
-import { getPanel, setTabIcon, setToolbar } from './registry'
+import { getPanel, setToolbar } from './registry'
 
 /*
  * A plugin whose panel cannot be drawn, because it is gone or its mount threw, gets one word in its
@@ -24,10 +24,7 @@ export function PluginPanel(props: IDockviewPanelProps): React.JSX.Element {
                 instanceId: props.api.id,
                 toolbar,
                 close: () => props.api.close(),
-                setTitle: (title, icon) => {
-                    props.api.setTitle(title ?? registered.descriptor.title)
-                    setTabIcon(props.api.id, title === null ? null : (icon ?? null))
-                }
+                setTitle: (title) => props.api.setTitle(title ?? registered.descriptor.title)
             })
         } catch (error) {
             console.error(`[shell] ${props.api.id} could not be drawn`, error)
@@ -35,7 +32,6 @@ export function PluginPanel(props: IDockviewPanelProps): React.JSX.Element {
             setBroken(true)
         }
         return () => {
-            setTabIcon(props.api.id, null)
             setToolbar(props.api.id, null)
             dispose?.()
             container.replaceChildren()

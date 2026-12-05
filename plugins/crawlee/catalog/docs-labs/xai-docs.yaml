@@ -1,8 +1,12 @@
 name: xai-docs
 group: docs-labs
 description: xAI and Grok developer documentation, tracked from its markdown variants
+# The documentation moved from docs.x.ai to docs.grok.com in late November 2026. The old sitemap
+# answers 301 with the new one, whose every entry is on docs.grok.com, and Crawlee drops a sitemap
+# entry on another host than the sitemap it was asked for, so the 2026-12-05 round found nothing.
+# The new site also documents Grok Build, which is most of its 612 pages.
 sitemap_urls:
-  - https://docs.x.ai/sitemap.xml
+  - https://docs.grok.com/sitemap.xml
 exclude:
   - /internal-only
   - /console/  # console billing and usage guides

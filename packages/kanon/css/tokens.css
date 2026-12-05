@@ -14,7 +14,6 @@
     --dya-space-4: 16px;
     --dya-space-5: 24px;
     --dya-space-6: 32px;
-    --dya-space-12: 64px;
 
     --dya-font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
     --dya-font-mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -23,7 +22,6 @@
     --dya-weight: 400;
     --dya-weight-medium: 500;
 
-    --dya-size-display: 42px;
     --dya-size-inscription: 56px;
     --dya-size-h2: 25px;
     --dya-size-h3: 19px;
@@ -42,7 +40,6 @@
 
     --dya-tracking-ui: 0;
     --dya-tracking-key: -0.005em;
-    --dya-tracking-display: -0.035em;
     --dya-tracking-h2: -0.02em;
     --dya-tracking-h3: -0.015em;
     --dya-tracking-mono: 0;
@@ -109,16 +106,12 @@
     --dya-ansi-bright-cyan: #6adef1;
 
     --dya-success: #32d74b;
-    --dya-success-soft: #32d74b1f;
-    --dya-success-line: #32d74b52;
     --dya-success-ink: #32d74b;
     --dya-warning: #ffd700;
     --dya-warning-soft: #ffd7001c;
     --dya-warning-line: #ffd7004d;
     --dya-warning-ink: #ffd700;
     --dya-danger: #ff2c56;
-    --dya-danger-soft: #ff2c561f;
-    --dya-danger-line: #ff2c5652;
     --dya-danger-ink: #ff5569;
     --dya-idle: #858b95;
 

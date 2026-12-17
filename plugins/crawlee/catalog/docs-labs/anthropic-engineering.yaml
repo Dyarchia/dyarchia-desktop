@@ -1,0 +1,16 @@
+name: anthropic-engineering
+group: docs-labs
+description: Anthropic engineering articles, reached from the /engineering index; the articles live under /research
+start_urls:
+  - https://www.anthropic.com/engineering
+max_depth: 1
+include:
+  - re:^https://www\.anthropic\.com/(engineering|research/(?!team/)[^/?#]+)$
+crawler: parsel
+formats:
+  - jsonl
+max_concurrency: 4
+max_requests_per_minute: 120
+snapshot: true
+assets: true
+min_success_rate: 0.95

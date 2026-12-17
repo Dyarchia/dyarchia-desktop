@@ -495,7 +495,7 @@ const GUIDE = `
 <li><strong>Name</strong><br>The target's name in this panel and the folder its pages go to. Lowercase and hyphens read best, such as acme-docs.</li>
 <li><strong>Group</strong><br>The shelf, and a folder above the target's own. Targets of a kind share one, such as docs-labs.</li>
 <li><strong>Track changes</strong><br>Keeps a copy of every page and reports, after each round, which pages were added, removed or edited, with the edit itself.</li>
-<li><strong>Images and diagrams</strong><br>Also keeps every picture the pages show and every diagram drawn into them, in an assets folder beside the pages. Diagrams written as text, such as Mermaid, are kept with the text either way.</li>
+<li><strong>Images and diagrams</strong><br>Also keeps every picture the pages show and every diagram drawn into them, so a page opened in Docs shows them from this machine, even offline. Diagrams written as text, such as Mermaid, are kept with the text either way.</li>
 </ul>
 <p>Once saved, a target opens as its profile: a short text of <code>key: value</code> lines you can edit and save. The keys people change most:</p>
 <ul>
@@ -1368,7 +1368,8 @@ function mount(ctx, container, handle) {
                 if (keys) end.append(keys)
                 head.append(end)
                 const snippet = el('div', 'dya-entry__text')
-                for (const [index, part] of String(hit.snippet).split(/[\[\]]/).entries()) {
+                const quote = String(hit.marked || hit.snippet).replace(/!?\[([^\]]*)\]\([^)]*\)?/g, '$1')
+                for (const [index, part] of quote.split(/[\u0002\u0003]/).entries()) {
                     snippet.append(index % 2 ? el('mark', undefined, part) : part)
                 }
                 row.append(head)
@@ -2104,7 +2105,7 @@ function mount(ctx, container, handle) {
                         fields[key].placeholder = placeholder
                     }
                     snapshot.checked = true
-                    assets.checked = false
+                    assets.checked = true
                 },
                 focus: () => fields.url.focus(),
             }

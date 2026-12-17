@@ -14,4 +14,5 @@ formats:
 max_concurrency: 4
 max_requests_per_minute: 120
 snapshot: true
+assets: true
 min_success_rate: 0.95

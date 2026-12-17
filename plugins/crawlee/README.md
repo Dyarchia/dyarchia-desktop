@@ -81,9 +81,11 @@ Run as `uv run dyarchia-crawlee <command>`; `--help` lists each command's flags.
 - `--snapshot` stores each page as markdown with a manifest of hashes; changes are detected against
   disk, not git, and `--commit` commits only when content moved. A run below its success or
   coverage threshold writes nothing; a first snapshot and a pure reordering are not changes.
-- `assets` keeps every image a page shows and every inline SVG large enough to be a figure under
-  `assets/`, mapped per page in `assets.json`; an image is fetched once and removed when no page
-  uses it any more.
+- `assets` keeps every image a page's text names and every labelled inline SVG under `assets/`,
+  and an HTML page keeps its images in place in its markdown. `assets.json` maps each page file
+  to its copies, and the Docs reader shows those copies instead of the web addresses, with a
+  page's inline diagrams after its text. Pages themselves are stored as fetched. An image is
+  fetched once and removed when no page uses it any more.
 - A source URL that now redirects to another host stops the run before crawling and names the
   host to put in the profile, rather than finishing a round with zero pages.
 - `watch` locks the round and exits 0 (no change), 10 (changed), 1 (a target failed) or 30

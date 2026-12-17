@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog, shell } from 'electron'
 import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
-import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path'
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { decodeText } from '@dyarchia/sdk'
 import type { PluginMainContext } from '@dyarchia/sdk'
 
@@ -18,6 +18,8 @@ const IMAGE_TYPES: Record<string, string> = {
     '.svg': 'image/svg+xml'
 }
 const FIND_LIMIT = 8
+const ASSET_INDEX = 'assets.json'
+const ASSET_INDEX_DEPTH = 16
 
 const TEXT_EXTENSIONS = [
     'md', 'txt', 'json', 'yaml', 'yml', 'js', 'ts', 'css', 'html',
@@ -246,6 +248,40 @@ export function activate(ctx: PluginMainContext): void {
     ctx.handle('read', async (target: unknown) => {
         if (typeof target !== 'string' || !target) return { error: 'No file to open' }
         return load(target)
+    })
+
+    /*
+     * The local copies of a markdown file's images, when a folder above it keeps an index of them.
+     * `assets.json` maps a document, by its path relative to the index's folder, to `{ref, path}`
+     * for each image it names, `ref` as the rendered `src` reads, and `{path}` alone for a figure
+     * it draws but never names. Whoever saved the document wrote the index, a crawler keeping a
+     * site as it was; this only reads it, the nearest one wins, and nothing outside the index's
+     * folder is handed back.
+     */
+    ctx.handle('assets', async (payload: unknown) => {
+        const { from } = (payload ?? {}) as { from?: unknown }
+        if (typeof from !== 'string' || !from) return []
+        let folder = dirname(from)
+        for (let depth = 0; depth < ASSET_INDEX_DEPTH; depth++) {
+            let index: Record<string, unknown> | null = null
+            try {
+                index = JSON.parse(await readFile(join(folder, ASSET_INDEX), 'utf-8')) as Record<string, unknown>
+            } catch {}
+            if (index) {
+                const entries = index[relative(folder, from).split(sep).join('/')]
+                if (!Array.isArray(entries)) return []
+                return entries.flatMap((entry: { ref?: unknown; path?: unknown }) => {
+                    if (typeof entry?.path !== 'string') return []
+                    const path = resolve(folder, entry.path)
+                    if (!path.startsWith(folder + sep)) return []
+                    return [{ ref: typeof entry.ref === 'string' ? entry.ref : undefined, path }]
+                })
+            }
+            const parent = dirname(folder)
+            if (parent === folder) break
+            folder = parent
+        }
+        return []
     })
 
     /*

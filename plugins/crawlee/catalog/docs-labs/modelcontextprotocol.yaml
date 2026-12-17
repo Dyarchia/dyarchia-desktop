@@ -1,0 +1,15 @@
+name: modelcontextprotocol
+group: docs-labs
+description: Model Context Protocol documentation and specification, every dated version and the draft, from its markdown variants
+llms_txt:
+  - https://modelcontextprotocol.io/llms.txt
+fetch_suffix: .md
+crawler: http
+extract: text
+formats:
+  - jsonl
+max_concurrency: 4
+max_requests_per_minute: 120
+snapshot: true
+assets: true
+min_success_rate: 0.95

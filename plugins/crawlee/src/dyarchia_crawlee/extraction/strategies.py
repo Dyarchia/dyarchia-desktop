@@ -8,7 +8,7 @@ from typing import Any
 
 import trafilatura
 
-from dyarchia_crawlee.assets import ASSET_URLS, FIGURES, asset_urls, inline_figures
+from dyarchia_crawlee.assets import ASSET_URLS, FIGURES, asset_refs, inline_figures
 from dyarchia_crawlee.extraction import frontmatter
 from dyarchia_crawlee.extraction.dom import DomAdapter, read_fields
 from dyarchia_crawlee.extraction.markup import (
@@ -36,7 +36,7 @@ class RawPage:
     extra: dict[str, Any] = field(default_factory=dict)
 
 
-def main_content(html: str, url: str) -> str | None:
+def main_content(html: str, url: str, images: bool = False) -> str | None:
     """Strip navigation and boilerplate, returning the article body as markdown.
 
     The markdown is repaired before it is returned. Extraction sometimes closes a paragraph and
@@ -51,6 +51,9 @@ def main_content(html: str, url: str) -> str | None:
     no `code` for extraction to recognise, and the lot is dropped as layout. A block of one line is
     then given a second one, because that is the block extraction turns into inline code and glues
     the next fence to.
+
+    With `images`, the pictures of the article stay in it as markdown images where they stood, so
+    a profile that keeps its images can show them in place.
     """
     extracted = trafilatura.extract(
         block_single_line_code(restore_line_split_code(html)),
@@ -59,11 +62,12 @@ def main_content(html: str, url: str) -> str | None:
         include_links=True,
         include_tables=True,
         favor_recall=True,
+        include_images=images,
     )
     return repair_glued_fences(extracted) if extracted else extracted
 
 
-def _content_for(mode: ExtractionMode, page: RawPage) -> str | None:
+def _content_for(mode: ExtractionMode, page: RawPage, images: bool) -> str | None:
     if mode is ExtractionMode.NONE or mode is ExtractionMode.LINKS or mode is ExtractionMode.JSONLD:
         return None
 
@@ -76,7 +80,7 @@ def _content_for(mode: ExtractionMode, page: RawPage) -> str | None:
         return page.dom.html()
     if mode is ExtractionMode.TEXT:
         return page.dom.text()
-    return main_content(page.dom.html(), page.url) or page.dom.text()
+    return main_content(page.dom.html(), page.url, images) or page.dom.text()
 
 
 def markdown_title(text: str) -> str | None:
@@ -125,11 +129,11 @@ def build_item(page: RawPage, spec: RunSpec) -> ScrapedItem:
 
     fields.update(page.extra)
 
-    content = _content_for(spec.extract, page)
+    content = _content_for(spec.extract, page, spec.assets)
     if title is None and content:
         title = markdown_title(content)
     if spec.assets:
-        fields[ASSET_URLS] = asset_urls(page.url, page.dom, content)
+        fields[ASSET_URLS] = asset_refs(page.url, content)
         if figures := inline_figures(page.dom):
             fields[FIGURES] = figures
 

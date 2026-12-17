@@ -20,7 +20,9 @@ from __future__ import annotations
 import re
 from enum import StrEnum
 
-_FENCE_DELIMITER = re.compile(r'^ {0,3}(`{3,}|~{3,})(.*)$')
+_FENCE_DELIMITER = re.compile(r'^\s*(`{3,}|~{3,})(.*)$')
+_CODE_SPAN = re.compile(r'(`+)(?!`).+?(?<!`)\1(?!`)')
+_HELD = re.compile(r'\x00(\d+)\x00')
 _VOID_BLOCKS = re.compile(r'<(svg|style|script|noscript)\b[^>]*>.*?</\1\s*>', re.DOTALL | re.IGNORECASE)
 _SELF_CLOSING_MEDIA = re.compile(r'<(svg|path|circle|rect|line|polygon)\b[^>]*/>', re.IGNORECASE)
 _ANCHOR = re.compile(r'<a\b[^>]*?href=["\']([^"\']+)["\'][^>]*>(.*?)</a\s*>', re.DOTALL | re.IGNORECASE)
@@ -71,6 +73,11 @@ def fence_states(text: str) -> list[FenceState]:
 
     A fence therefore closes only on a delimiter of the same character, at least as long as the one
     that opened it, carrying nothing after it. That is the rule the markdown is written to.
+
+    A fence is recognised at any indentation. MDX nests a sample inside the component that shows
+    it, `<Accordion>` four spaces in, and a fence missed there leaves the sample to be cleaned as
+    if it were markup: the multi-document example on platform.claude.com's prompting guide came
+    back as its text with every `<document>` and `<source>` gone.
     """
     states: list[FenceState] = []
     marker = ''
@@ -226,7 +233,7 @@ def markup_line_ratio(text: str) -> float:
     lines = [line for line in lines_outside_fences(text) if line.strip()]
     if not lines:
         return 0.0
-    tagged = sum(1 for line in lines if _TAGGED_LINE.search(line))
+    tagged = sum(1 for line in lines if _TAGGED_LINE.search(_CODE_SPAN.sub('', line)))
     return tagged / len(lines)
 
 
@@ -276,12 +283,25 @@ def _replace_open_tag(match: re.Match[str]) -> str:
 
 
 def _clean_segment(segment: str) -> str:
+    """Reduce markup to its text, leaving what is quoted as code exactly as it was written.
+
+    `<instructions>` inside backticks is the subject of the sentence, not an element of the page:
+    a guide to prompting names its tags that way, and stripping them left "for example, ``, ``".
+    """
+    held: list[str] = []
+
+    def hold(match: re.Match[str]) -> str:
+        held.append(match.group(0))
+        return f'\x00{len(held) - 1}\x00'
+
+    segment = _CODE_SPAN.sub(hold, segment)
     segment = _VOID_BLOCKS.sub('', segment)
     segment = _SELF_CLOSING_MEDIA.sub('', segment)
     segment = _ANCHOR.sub(_replace_anchor, segment)
     segment = _OPEN_TAG.sub(_replace_open_tag, segment)
     segment = _ANY_TAG.sub(' ', segment)
-    return '\n'.join(_tidy_line(line) for line in segment.splitlines())
+    tidy = '\n'.join(_tidy_line(line) for line in segment.splitlines())
+    return _HELD.sub(lambda match: held[int(match.group(1))], tidy)
 
 
 def _tidy_line(line: str) -> str:
@@ -296,24 +316,36 @@ def _tidy_line(line: str) -> str:
 
 
 def clean_embedded_markup(text: str) -> str:
-    """Reduce a markdown document carrying raw markup to the prose and links inside it."""
+    """Reduce a markdown document carrying raw markup to the prose and links inside it.
+
+    A code block nested in a component is moved out with it: the component's tags go, so the
+    block's indentation goes too, or four spaces before a fence would make markdown read the
+    fence itself as indented code.
+    """
     output: list[str] = []
     buffer: list[str] = []
     states = fence_states(text)
+    indent = 0
+
+    def outdent(line: str) -> str:
+        return line[min(indent, len(line) - len(line.lstrip(' '))):]
 
     for line, state in zip(text.splitlines(), states, strict=True):
         if state is FenceState.OPEN:
             output.append(_clean_segment('\n'.join(buffer)))
+            indent = len(line) - len(line.lstrip(' '))
         elif state is FenceState.CLOSE:
-            output.append('\n'.join(buffer))
+            output.append('\n'.join(outdent(kept) for kept in buffer))
         else:
             buffer.append(line)
             continue
         buffer = []
-        output.append(line)
+        output.append(outdent(line))
 
-    trailing = '\n'.join(buffer)
-    output.append(trailing if ends_inside_a_fence(states) else _clean_segment(trailing))
+    if ends_inside_a_fence(states):
+        output.append('\n'.join(outdent(kept) for kept in buffer))
+    else:
+        output.append(_clean_segment('\n'.join(buffer)))
     return _BLANK_RUN.sub('\n\n', '\n'.join(output)).strip() + '\n'
 
 

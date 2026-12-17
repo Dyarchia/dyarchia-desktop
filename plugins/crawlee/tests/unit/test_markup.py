@@ -147,6 +147,31 @@ def test_layout_indentation_never_becomes_a_code_block() -> None:
     assert len(prose) - len(prose.lstrip()) < 4
 
 
+def test_a_tag_quoted_as_code_is_the_subject_and_survives() -> None:
+    document = MDX_PAGE + '\nWrap each part in its own tag (for example, `<instructions>`, `<context>`).\n'
+
+    cleaned = clean_if_markup(document)
+
+    assert 'for example, `<instructions>`, `<context>`)' in cleaned
+    assert 'hl-chip' not in cleaned
+
+
+def test_a_sample_nested_in_a_component_keeps_its_tags_and_becomes_a_top_level_block() -> None:
+    document = MDX_PAGE + (
+        '\n<Accordion title="Example">\n    ```xml\n    <documents>\n      <source>a.pdf</source>\n'
+        '    </documents>\n    ```\n</Accordion>\n'
+    )
+
+    cleaned = clean_if_markup(document)
+
+    assert '```xml\n<documents>\n  <source>a.pdf</source>\n</documents>\n```' in cleaned
+    assert '<Accordion' not in cleaned
+
+
+def test_code_spans_do_not_make_prose_look_like_markup() -> None:
+    assert not looks_like_markup('# Tags\n\nUse `<a>` here.\n\nAnd `<b>` there.\n')
+
+
 def test_blank_line_runs_are_collapsed() -> None:
     assert '\n\n\n' not in clean_embedded_markup(MDX_PAGE)
 

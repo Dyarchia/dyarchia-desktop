@@ -43,6 +43,13 @@ SNIPPET_TOKENS = 28
 SCHEMA_VERSION = 3
 BUSY_SECONDS = 60.0
 LOG_NAME = 'search.log'
+"""
+A match is marked in the quote with two control characters, which no page contains, and shown
+with brackets where a person reads it. The panel splits on the characters themselves: a bracket
+is markdown's own, in every link and every image a quote can land in.
+"""
+MARK_OPEN = '\x02'
+MARK_CLOSE = '\x03'
 HEADING = re.compile(r'^#{1,6}\s+(.*\S)\s*$')
 WORD = re.compile(r'[\w][\w\-./:]*', re.UNICODE)
 NEAR_TOKENS = 12
@@ -100,6 +107,7 @@ class Hit:
     match: str = 'all'
     file: str = ''
     line: int = 1
+    marked: str = ''
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -113,6 +121,7 @@ class Hit:
             'match': self.match,
             'file': self.file,
             'line': self.line,
+            'marked': self.marked,
         }
 
 
@@ -497,7 +506,7 @@ def _query(
     params.append(limit)
     rows = connection.execute(
         'SELECT target, url, path, line, title, heading, '
-        f"snippet(chunks, {BODY_COLUMN}, '[', ']', ' ... ', {SNIPPET_TOKENS}), "
+        f"snippet(chunks, {BODY_COLUMN}, '{MARK_OPEN}', '{MARK_CLOSE}', ' ... ', {SNIPPET_TOKENS}), "
         f'bm25(chunks, {COLUMN_WEIGHTS}) AS score '
         f'FROM chunks WHERE {" AND ".join(clauses)} ORDER BY score LIMIT ?',
         params,
@@ -511,7 +520,8 @@ def _query(
             line=int(row[3] or 1),
             title=row[4],
             heading=row[5],
-            snippet=' '.join(str(row[6]).split()),
+            snippet=' '.join(str(row[6]).split()).replace(MARK_OPEN, '[').replace(MARK_CLOSE, ']'),
+            marked=' '.join(str(row[6]).split()),
             score=float(row[7]),
             match=match,
         )

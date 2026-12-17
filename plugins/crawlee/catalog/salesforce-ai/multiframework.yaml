@@ -15,6 +15,7 @@ formats:
 max_concurrency: 4
 max_requests_per_minute: 120
 snapshot: true
+assets: true
 # All 16 pages publish a usable twin, measured 2026-09-04: every one answered 200 with a non-empty
 # body, the smallest 1,511 bytes. The set derived from the sitemap under s/.html$/.md/ matches
 # llms-multi-framework.txt exactly, all 16, compared rather than sampled.

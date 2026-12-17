@@ -81,6 +81,7 @@ def test_a_word_in_a_section_finds_that_section(tmp_path: Path) -> None:
     assert hit.target == 'sf-docs'
     assert hit.repository == 'corpus'
     assert '[picklist]' in hit.snippet
+    assert '\x02picklist\x03' in hit.marked
 
 
 def test_chunks_break_at_headings_and_keep_the_nearest_one() -> None:

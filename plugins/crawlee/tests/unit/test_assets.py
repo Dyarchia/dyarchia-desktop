@@ -18,38 +18,47 @@ from dyarchia_crawlee.models import RunSpec, ScrapedItem
 from dyarchia_crawlee.storage.snapshots import take_snapshot
 
 BASE = 'https://site.example/docs/'
-FIGURE = '<svg viewBox="0 0 10 10">' + '<rect width="1" height="1"/>' * 120 + '</svg>'
+FIGURE = '<svg viewBox="0 0 10 10"><text>Request path</text>' + '<rect width="1"/>' * 160 + '</svg>'
+ORNAMENT = '<svg viewBox="0 0 10 10">' + '<line x1="0" x2="1"/>' * 120 + '</svg>'
+COLLAGE = '<svg viewBox="0 0 10 10"><text>a</text><image href="a.png"/>' + '<rect/>' * 300 + '</svg>'
 PNG = b'\x89PNG\r\n\x1a\n' + b'0' * 64
 
 
-def test_images_come_from_the_markup_and_from_the_markdown() -> None:
-    dom = SoupAdapter.from_html(
-        '<main><img src="a.png"><img data-src="/lazy.webp"><picture><source srcset="b.avif 1x, c.avif 2x">'
-        '</picture><object data="d.svg"></object><img src="data:image/png;base64,AA=="></main>'
+def test_images_are_read_from_the_text_as_a_renderer_reads_them() -> None:
+    content = (
+        r'![chart](../img/e.png) ![signed](https://cdn.example/x.svg?fit=max\&q=85) '
+        '<img src="/lazy.webp?w=1&amp;q=2"> ![again](../img/e.png) ![inline](data:image/png;base64,AA==)'
     )
-    content = '![chart](../img/e.png) and <img src="https://cdn.example/f.jpg"> and ![again](../img/e.png)'
 
-    found = assets.asset_urls(f'{BASE}page', dom, content)
+    found = assets.asset_refs(f'{BASE}page', content)
 
     assert found == [
-        f'{BASE}a.png',
-        'https://site.example/lazy.webp',
-        f'{BASE}b.avif',
-        f'{BASE}d.svg',
-        'https://site.example/img/e.png',
-        'https://cdn.example/f.jpg',
+        {'ref': '../img/e.png', 'url': 'https://site.example/img/e.png'},
+        {'ref': 'https://cdn.example/x.svg?fit=max&q=85', 'url': 'https://cdn.example/x.svg?fit=max&q=85'},
+        {'ref': '/lazy.webp?w=1&q=2', 'url': 'https://site.example/lazy.webp?w=1&q=2'},
     ]
 
 
-def test_a_figure_is_a_large_svg_outside_the_chrome() -> None:
+def test_a_variant_is_kept_under_the_extension_its_type_says() -> None:
+    plain = assets._asset_path(f'{BASE}one.png', 'image/png')
+    variant = assets._asset_path(f'{BASE}one.png?w=2560&fm=webp', 'image/webp')
+
+    assert plain.as_posix() == 'assets/site.example/docs/one.png'
+    assert variant.suffix == '.webp'
+    assert variant.parent == plain.parent
+    assert variant != assets._asset_path(f'{BASE}one.png?w=384&fm=webp', 'image/webp')
+
+
+def test_a_figure_is_a_labelled_svg_outside_the_chrome_kept_in_its_own_case() -> None:
     dom = SoupAdapter.from_html(
-        f'<nav>{FIGURE}</nav><main><svg><path d="M0 0"/></svg>{FIGURE}</main><button>{FIGURE}</button>'
+        f'<nav>{FIGURE}</nav><main><svg><path d="M0 0"/></svg>{ORNAMENT}{COLLAGE}{FIGURE}</main>'
+        f'<button>{FIGURE}</button>'
     )
 
     figures = assets.inline_figures(dom)
 
     assert len(figures) == 1
-    assert figures[0].startswith('<svg xmlns="http://www.w3.org/2000/svg"')
+    assert figures[0].startswith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">')
 
 
 @pytest.fixture
@@ -72,7 +81,8 @@ def served(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
 
 def page(slug: str, *images: str, figures: list[str] | None = None) -> ScrapedItem:
-    fields: dict[str, Any] = {assets.ASSET_URLS: [f'{BASE}{image}' for image in images]}
+    refs = [{'ref': image, 'url': f'{BASE}{image}'} for image in images]
+    fields: dict[str, Any] = {assets.ASSET_URLS: refs}
     if figures:
         fields[assets.FIGURES] = figures
     return ScrapedItem(url=f'{BASE}{slug}', title=slug, content=slug, fields=fields)
@@ -87,9 +97,9 @@ def test_a_snapshot_keeps_the_images_its_pages_show(settings: Settings, served: 
     assert (root / 'assets' / 'site.example' / 'docs' / 'one.png').read_bytes() == PNG
     assert (root / 'assets' / 'figures' / 'site.example' / 'docs' / 'a' / 'figure-1.svg').is_file()
     index = json.loads((root / 'assets.json').read_text(encoding='utf-8'))
-    assert [entry['path'] for entry in index[f'{BASE}a']] == [
-        'assets/site.example/docs/one.png',
-        'assets/figures/site.example/docs/a/figure-1.svg',
+    assert index['pages/site.example/docs/a.md'] == [
+        {'ref': 'one.png', 'url': f'{BASE}one.png', 'path': 'assets/site.example/docs/one.png'},
+        {'path': 'assets/figures/site.example/docs/a/figure-1.svg'},
     ]
     assert any('1 images could not be fetched' in warning for warning in result.warnings)
 

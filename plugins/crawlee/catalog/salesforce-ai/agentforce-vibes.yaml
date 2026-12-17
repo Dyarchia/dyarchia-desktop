@@ -17,6 +17,7 @@ formats:
 max_concurrency: 4
 max_requests_per_minute: 120
 snapshot: true
+assets: true
 # 45 of the 46 pages publish a usable twin, measured 2026-09-04. afv-toolkit.md answers 200 with an
 # empty body against a 27 KB HTML page. It is not excluded: an empty fetch reaches no manifest entry
 # at all, so the corpus holds 45 and the day Salesforce fills that page in, the sweep reports it as

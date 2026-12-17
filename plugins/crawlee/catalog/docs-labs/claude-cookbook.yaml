@@ -13,6 +13,7 @@ formats:
 max_concurrency: 4
 max_requests_per_minute: 120
 snapshot: true
+assets: true
 # No fetch_suffix on purpose. Every other Claude target here reads a markdown twin; this one has
 # none. Probed 2026-09-09 on three recipes: both `<recipe>.md` and `<recipe>/index.md` answer 404
 # with the same 76 KB application shell. The HTML is server-rendered and carries the whole recipe,

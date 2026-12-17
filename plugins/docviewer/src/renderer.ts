@@ -940,10 +940,42 @@ export function activate(ctx: PluginContext): void {
 
             /*
              * An image the page names by a path, relative to its folder or absolute, is read by the
-             * main module and set as a data URL; one named by a web address loads as it is.
+             * main module and set as a data URL; one named by a web address loads as it is, unless
+             * an index above the file keeps a copy of it, which is shown instead, so a page kept
+             * from the web shows its pictures as they were and offline. A figure the index keeps
+             * that the page never names, a diagram it drew inline, follows the text.
              */
-            function loadImages(article: HTMLElement, from: string | undefined): void {
+            async function loadImages(article: HTMLElement, from: string | undefined): Promise<void> {
                 if (!from) return
+                const kept = (await ctx.invoke('assets', { from })) as { ref?: string; path: string }[]
+                if (!article.isConnected) return
+                const copies = new Map<string, string>()
+                for (const { ref, path } of kept) {
+                    if (ref) copies.set(ref, path).set(encodeURI(ref), path)
+                }
+                for (const image of article.querySelectorAll<HTMLImageElement>('img')) {
+                    const copy = copies.get(image.dataset.path ?? image.getAttribute('src') ?? '')
+                    if (!copy) continue
+                    image.dataset.path = copy
+                    image.removeAttribute('src')
+                }
+                const figures = kept.filter((entry) => !entry.ref)
+                if (figures.length > 0) {
+                    const heading = document.createElement('h2')
+                    heading.textContent = figures.length === 1 ? 'Figure' : 'Figures'
+                    article.append(
+                        heading,
+                        ...figures.map(({ path }) => {
+                            const figure = document.createElement('div')
+                            figure.className = 'dya-prose__figure'
+                            const image = document.createElement('img')
+                            image.alt = ''
+                            image.dataset.path = path
+                            figure.append(image)
+                            return figure
+                        })
+                    )
+                }
                 for (const image of article.querySelectorAll<HTMLImageElement>('img[data-path]')) {
                     void ctx.invoke('image', { from, src: image.dataset.path }).then((url) => {
                         if (typeof url === 'string' && image.isConnected) image.src = url
@@ -961,7 +993,7 @@ export function activate(ctx: PluginContext): void {
                 if (current.markdown && mode === 'rendered') {
                     const article = prose(current.content ?? '')
                     content.replaceChildren(article)
-                    loadImages(article, current.path)
+                    void loadImages(article, current.path)
                     await renderDiagrams(article)
                 } else {
                     content.replaceChildren(sourceLines())

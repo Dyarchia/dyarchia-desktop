@@ -11,7 +11,7 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from dyarchia_crawlee.assets import ASSETS_DIRNAME, INDEX_FILE, store_assets
+from dyarchia_crawlee.assets import ASSETS_DIRNAME, INDEX_FILE, PAGES_DIRNAME, store_assets
 from dyarchia_crawlee.config import Settings
 from dyarchia_crawlee.crawlers.settings import effective_user_agent
 from dyarchia_crawlee.errors import RunAbortedError
@@ -22,7 +22,6 @@ from dyarchia_crawlee.versioning.hashing import content_hash, normalise
 from dyarchia_crawlee.versioning.manifest import PageRecord, RunManifest, load_manifest, save_manifest
 from dyarchia_crawlee.versioning.report import render_markdown
 
-PAGES_DIRNAME = 'pages'
 CHANGES_DOCUMENT = 'CHANGES.md'
 
 # Above this share of the corpus, a change is more likely to be systematic than editorial. Sites do

@@ -1,0 +1,17 @@
+name: python
+group: languages
+description: The Python Tutorial from docs.python.org, for the current Python 3 release, extracted from HTML
+start_urls:
+  - https://docs.python.org/3/tutorial/index.html
+max_depth: 2
+include:
+  - re:^https://docs\.python\.org/3/tutorial/[^/?#]*$
+crawler: parsel
+extract: auto
+formats:
+  - jsonl
+max_concurrency: 4
+max_requests_per_minute: 120
+snapshot: true
+assets: true
+min_success_rate: 0.95

@@ -12,6 +12,7 @@ from dyarchia_crawlee.assets import ASSET_URLS, FIGURES, asset_refs, inline_figu
 from dyarchia_crawlee.extraction import frontmatter
 from dyarchia_crawlee.extraction.dom import DomAdapter, read_fields
 from dyarchia_crawlee.extraction.markup import (
+    absolute_links,
     block_single_line_code,
     clean_if_markup,
     repair_glued_fences,
@@ -56,7 +57,7 @@ def main_content(html: str, url: str, images: bool = False) -> str | None:
     a profile that keeps its images can show them in place.
     """
     extracted = trafilatura.extract(
-        block_single_line_code(restore_line_split_code(html)),
+        block_single_line_code(restore_line_split_code(absolute_links(html, url))),
         url=url,
         output_format='markdown',
         include_links=True,

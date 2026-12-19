@@ -30,8 +30,8 @@ uv run playwright install chromium
   folder to `~/.dyarchia/data/crawlee` unless the environment already names one.
 - A profile name defined in two repositories is refused; a crawl writes into the repository that
   defines the profile.
-- `catalog/` ships the `docs-labs` and `salesforce-ai` profile groups, which the panel's Library
-  installs without replacing a profile already on disk.
+- `catalog/` ships the `docs-labs`, `mcp`, `languages` and `salesforce-ai` profile groups, which the
+  panel's Library installs, each into a repository of its own, without replacing a profile on disk.
 
 ## Profiles
 

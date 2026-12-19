@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dyarchia_crawlee.extraction.markup import (
+    absolute_links,
     block_single_line_code,
     clean_embedded_markup,
     clean_if_markup,
@@ -502,3 +503,21 @@ def test_a_sample_that_ends_in_backticks_is_not_split() -> None:
 def test_a_document_with_nothing_glued_is_returned_as_it_was() -> None:
     """Attempting every document must not mean rewriting every document."""
     assert repair_glued_fences(PROSE_PAGE) == PROSE_PAGE
+
+
+def test_a_relative_link_is_resolved_against_its_page_not_the_site_root() -> None:
+    page = 'https://docs.python.org/3/tutorial/controlflow.html'
+    html = '<a href="../reference/x.html">x</a><a href=\'#if\'>¶</a><img src="img/a.png"><a href="">self</a>'
+
+    resolved = absolute_links(html, page)
+
+    assert 'href="https://docs.python.org/3/reference/x.html"' in resolved
+    assert "href='https://docs.python.org/3/tutorial/controlflow.html#if'" in resolved
+    assert 'src="https://docs.python.org/3/tutorial/img/a.png"' in resolved
+    assert 'href=""' in resolved
+
+
+def test_a_base_href_decides_what_a_relative_link_means() -> None:
+    html = '<base href="/docs/v2/"><a href="guide.html">g</a>'
+
+    assert 'href="https://site.example/docs/v2/guide.html"' in absolute_links(html, 'https://site.example/a/b')

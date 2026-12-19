@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 from enum import StrEnum
+from urllib.parse import urljoin
 
 _FENCE_DELIMITER = re.compile(r'^\s*(`{3,}|~{3,})(.*)$')
 _CODE_SPAN = re.compile(r'(`+)(?!`).+?(?<!`)\1(?!`)')
@@ -38,6 +39,8 @@ _CODE_LINE_RUN = re.compile(rf'(?:{_CODE_LINE_BODY}\s*)+', re.DOTALL | re.IGNORE
 _PRE_BLOCK = re.compile(r'(<pre\b[^>]*>)(.*?)(</pre\s*>)', re.DOTALL | re.IGNORECASE)
 _CODE_CLOSE = re.compile(r'</code\s*>\s*$', re.IGNORECASE)
 _BLANK_RUN = re.compile(r'\n{3,}')
+_LINK_ATTRIBUTE = re.compile(r'''(\s(?:href|src)\s*=\s*)("[^"]*"|'[^']*')''', re.IGNORECASE)
+_BASE_HREF = re.compile(r'''<base\b[^>]*\bhref\s*=\s*("[^"]*"|'[^']*')''', re.IGNORECASE)
 _SPACE_RUN = re.compile(r'[ \t]{2,}')
 _MAX_INDENT = 3
 
@@ -360,6 +363,25 @@ def clean_if_markup(text: str) -> str:
     """
     text = strip_component_definitions(text)
     return clean_embedded_markup(text) if looks_like_markup(text) else text
+
+
+def absolute_links(html: str, url: str) -> str:
+    """Resolve every link and image address of a page against the page itself.
+
+    Article extraction resolves a relative address against the site's root rather than the page:
+    on docs.python.org/3/tutorial/controlflow.html, `../reference/compound_stmts.html` came back as
+    docs.python.org/reference/compound_stmts.html, a page that does not exist, and a heading's own
+    `#anchor` lost its page altogether. Resolving them first, the way a browser does, honouring a
+    `<base href>`, leaves extraction nothing relative to get wrong.
+    """
+    found = _BASE_HREF.search(html)
+    base = urljoin(url, found.group(1)[1:-1].strip()) if found else url
+
+    def resolve(match: re.Match[str]) -> str:
+        quote, value = match.group(2)[0], match.group(2)[1:-1].strip()
+        return f'{match.group(1)}{quote}{urljoin(base, value) if value else value}{quote}'
+
+    return _LINK_ATTRIBUTE.sub(resolve, html)
 
 
 def restore_line_split_code(html: str) -> str:

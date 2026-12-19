@@ -1,5 +1,5 @@
-name: modelcontextprotocol
-group: docs-labs
+name: model-context-protocol
+group: mcp
 description: Model Context Protocol documentation and specification, every dated version and the draft, from its markdown variants
 llms_txt:
   - https://modelcontextprotocol.io/llms.txt

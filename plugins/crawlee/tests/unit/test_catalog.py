@@ -27,7 +27,7 @@ def panel() -> ModuleType:
 
 def test_every_shipped_profile_names_itself_after_its_file(panel: ModuleType) -> None:
     shelves = panel._catalog({})
-    assert {shelf['group'] for shelf in shelves} == {'docs-labs', 'salesforce-ai'}
+    assert {shelf['group'] for shelf in shelves} == {'docs-labs', 'languages', 'mcp', 'salesforce-ai'}
     for shelf in shelves:
         for profile in shelf['profiles']:
             path = panel.CATALOG / shelf['group'] / f'{profile["name"]}.yaml'
